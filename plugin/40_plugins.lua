@@ -36,7 +36,7 @@ end)
 
 -- File explorer ==============================================================
 
-Config.now(function()
+later(function()
   add({ 'https://github.com/stevearc/oil.nvim' })
 
   require('oil').setup({
@@ -56,7 +56,7 @@ end)
 
 -- Code outline ==============================================================
 
-Config.now(function()
+Config.later(function()
   add({ 'https://github.com/stevearc/aerial.nvim' })
 
   Config.aerial_kinds = {
@@ -95,6 +95,173 @@ Config.now(function()
   require('aerial').setup(Config.aerial_config)
 end)
 
+-- Git interface ==============================================================
+
+later(function()
+  add({ 'https://github.com/NeogitOrg/neogit' })
+
+  require('neogit').setup()
+  vim.keymap.set('n', '<Leader>v', '<Cmd>Neogit<CR>', { desc = 'Open Neogit' })
+end)
+
+-- Run commands ===============================================================
+
+later(function()
+  add({ {
+    src = 'https://github.com/stevearc/overseer.nvim',
+    version = vim.version.range('2.*'),
+  } })
+
+  require('overseer').setup()
+  vim.api.nvim_create_user_command('OverseerRestartLast', function()
+    local overseer = require('overseer')
+    local task_list = require('overseer.task_list')
+    local tasks = overseer.list_tasks({
+      status = {
+        overseer.STATUS.SUCCESS,
+        overseer.STATUS.FAILURE,
+        overseer.STATUS.CANCELED,
+      },
+      sort = task_list.sort_finished_recently,
+    })
+
+    if vim.tbl_isempty(tasks) then
+      vim.notify('No completed Overseer task to restart', vim.log.levels.WARN)
+      return
+    end
+
+    overseer.run_action(tasks[1], 'restart')
+  end, { desc = 'Restart most recent Overseer task' })
+
+  vim.cmd.cnoreabbrev('OS OverseerShell')
+  vim.keymap.set('n', '<Leader>$$', '<Cmd>OverseerRun<CR>', { desc = 'Run Overseer task' })
+  vim.keymap.set('n', '<Leader>$r', '<Cmd>OverseerRestartLast<CR>', { desc = 'Restart last Overseer task' })
+  vim.keymap.set('n', '<Leader>$s', ':OverseerShell ', { desc = 'Run shell command with Overseer' })
+  vim.keymap.set('n', '<Leader>$t', '<Cmd>OverseerToggle<CR>', { desc = 'Toggle Overseer' })
+  vim.keymap.set('n', '<LocalLeader>tt', function()
+    require('overseer').run_template({ tags = { require('overseer').TAG.TEST }, first = false })
+  end, { desc = 'Run test task' })
+end)
+
+-- Run qfl on steroids =======================================================
+
+later(function()
+  add({ 'https://github.com/stevearc/quicker.nvim' })
+
+  require('quicker').setup()
+  vim.keymap.set('n', '<Leader>q', function() require('quicker').toggle() end, { desc = 'Toggle quickfix' })
+  vim.keymap.set('n', '<A-n>', '<Cmd>cnext<CR>', { desc = 'Next quickfix item' })
+  vim.keymap.set('n', '<A-p>', '<Cmd>cprevious<CR>', { desc = 'Previous quickfix item' })
+end)
+
+-- Statusline =================================================================
+
+later(function()
+  add({ 'https://github.com/nvim-lualine/lualine.nvim' })
+
+  -- Upstream `examples/evil_lualine.lua`, with status components provided by
+  -- the installed Overseer and Aerial plugins.
+  local lualine = require('lualine')
+  local highlight_color = function(group, attribute, fallback)
+    local value = vim.api.nvim_get_hl(0, { name = group, link = false })[attribute]
+    return value and string.format('#%06x', value) or fallback
+  end
+  local colors = {
+    -- Match the former MiniStatusline background from 'plugin/25_theme.lua'.
+    bg = '#111111',
+    fg = highlight_color('StatusLine', 'fg', '#ffffff'),
+    yellow = highlight_color('DiagnosticWarn', 'fg', '#ffff00'),
+    cyan = highlight_color('DiagnosticInfo', 'fg', '#00ffff'),
+    darkblue = highlight_color('DiffChange', 'bg', '#000080'),
+    green = highlight_color('String', 'fg', '#00ff00'),
+    orange = highlight_color('DiagnosticWarn', 'fg', '#ff8800'),
+    violet = highlight_color('Identifier', 'fg', '#aa88ff'),
+    magenta = highlight_color('Function', 'fg', '#ff00ff'),
+    blue = highlight_color('DiagnosticHint', 'fg', '#00aaff'),
+    red = highlight_color('DiagnosticError', 'fg', '#ff0000'),
+  }
+  local conditions = {
+    buffer_not_empty = function() return vim.fn.empty(vim.fn.expand('%:t')) ~= 1 end,
+    hide_in_width = function() return vim.fn.winwidth(0) > 80 end,
+  }
+  local config = {
+    options = {
+      component_separators = '',
+      section_separators = '',
+      theme = {
+        normal = { c = { fg = colors.fg, bg = colors.bg } },
+        inactive = { c = { fg = colors.fg, bg = colors.bg } },
+      },
+    },
+    sections = {
+      lualine_a = {}, lualine_b = {}, lualine_y = {}, lualine_z = {},
+      lualine_c = {}, lualine_x = {},
+    },
+    inactive_sections = {
+      lualine_a = {}, lualine_b = {}, lualine_y = {}, lualine_z = {},
+      lualine_c = {}, lualine_x = {},
+    },
+  }
+  local ins_left = function(component) table.insert(config.sections.lualine_c, component) end
+  local ins_right = function(component) table.insert(config.sections.lualine_x, component) end
+
+  ins_left({ function() return '▊' end, color = { fg = colors.blue }, padding = { left = 0, right = 1 } })
+  ins_left({
+    function() return '' end,
+    color = function()
+      local mode_color = {
+        n = colors.red, i = colors.green, v = colors.blue, ['\22'] = colors.blue,
+        V = colors.blue, c = colors.magenta, no = colors.red, s = colors.orange,
+        S = colors.orange, ['\19'] = colors.orange, ic = colors.yellow, R = colors.violet,
+        Rv = colors.violet, cv = colors.red, ce = colors.red, r = colors.cyan,
+        rm = colors.cyan, ['r?'] = colors.cyan, ['!'] = colors.red, t = colors.red,
+      }
+      return { fg = mode_color[vim.fn.mode()] }
+    end,
+    padding = { right = 1 },
+  })
+  ins_left({ 'filesize', cond = conditions.buffer_not_empty })
+  ins_left({ 'filename', cond = conditions.buffer_not_empty, color = { fg = colors.magenta, gui = 'bold' } })
+  ins_left({ 'location' })
+  ins_left({ 'progress', color = { fg = colors.fg, gui = 'bold' } })
+  ins_left({
+    'diagnostics',
+    sources = { 'nvim_diagnostic' },
+    symbols = { error = ' ', warn = ' ', info = ' ' },
+    diagnostics_color = {
+      error = { fg = colors.red }, warn = { fg = colors.yellow }, info = { fg = colors.cyan },
+    },
+  })
+  ins_left({ function() return '%=' end })
+  ins_left({
+    function()
+      local filetype = vim.bo.filetype
+      for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+        if not client.config.filetypes or vim.tbl_contains(client.config.filetypes, filetype) then
+          return client.name
+        end
+      end
+      return 'No Active Lsp'
+    end,
+    icon = ' LSP:', color = { fg = colors.fg, gui = 'bold' },
+  })
+  ins_right({ 'aerial' })
+  ins_right({ 'overseer' })
+  ins_right({ 'o:encoding', fmt = string.upper, cond = conditions.hide_in_width, color = { fg = colors.green, gui = 'bold' } })
+  ins_right({ 'fileformat', fmt = string.upper, icons_enabled = false, color = { fg = colors.green, gui = 'bold' } })
+  ins_right({ 'branch', icon = '', color = { fg = colors.violet, gui = 'bold' } })
+  ins_right({
+    'diff', cond = conditions.hide_in_width,
+    symbols = { added = ' ', modified = '󰝤 ', removed = ' ' },
+    diff_color = {
+      added = { fg = colors.green }, modified = { fg = colors.orange }, removed = { fg = colors.red },
+    },
+  })
+  ins_right({ function() return '▊' end, color = { fg = colors.blue }, padding = { left = 1 } })
+
+  lualine.setup(config)
+end)
+
 -- Multiple cursors ===========================================================
 
 Config.now(function()
@@ -103,16 +270,12 @@ Config.now(function()
   local mc = require('multicursor-nvim')
   mc.setup()
 
-  -- `multicursor.nvim` adds Insert-mode Left/Right mappings when they are not
-  -- already mapped. Keep arrow keys fully unmapped for this configuration.
-  vim.keymap.del('i', '<Left>')
-  vim.keymap.del('i', '<Right>')
-
   local modes = { 'n', 'x' }
   local set = function(lhs, rhs, desc)
     vim.keymap.set(modes, '<Leader>m' .. lhs, rhs, { desc = desc })
   end
 
+  set('o', mc.addCursorOperator, 'Cursor Operator')
   set('j', function() mc.lineAddCursor(1) end, 'Cursor below')
   set('k', function() mc.lineAddCursor(-1) end, 'Cursor above')
   set('n', function() mc.matchAddCursor(1) end, 'Next match')
@@ -123,10 +286,22 @@ Config.now(function()
   set('c', mc.clearCursors, 'Clear cursors')
 
   mc.addKeymapLayer(function(layer_set)
-    layer_set(modes, '<Leader>mh', mc.prevCursor, { desc = 'Previous cursor' })
-    layer_set(modes, '<Leader>ml', mc.nextCursor, { desc = 'Next cursor' })
-    layer_set(modes, '<Leader>md', mc.deleteCursor, { desc = 'Delete cursor' })
-    layer_set('n', '<Esc>', mc.clearCursors, { desc = 'Clear cursors' })
+    layer_set(modes, '<C-p>', mc.prevCursor, { desc = 'Previous cursor' })
+    layer_set(modes, '<C-n>', mc.nextCursor, { desc = 'Next cursor' })
+
+    layer_set(modes, '<A-p>', function() mc.matchAddCursor(-1) end, { desc = "Previous match"})
+    layer_set(modes, '<C-,>', function() mc.matchSkipCursor(1) end, { desc = "Skip next match" })
+    layer_set(modes, '<A-n>', function() mc.matchAddCursor(1) end, { desc = 'Next match' })
+    layer_set(modes, '<C-,>', function() mc.matchSkipCursor(-1) end, { desc = "Skip prev match" })
+
+    layer_set(modes, '<C-c>', mc.deleteCursor, { desc = 'Delete cursor' })
+    layer_set("n", "<esc>", function()
+                if not mc.cursorsEnabled() then
+                    mc.enableCursors()
+                else
+                    mc.clearCursors()
+                end
+            end)
   end)
 end)
 
@@ -175,6 +350,7 @@ now_if_args(function()
     'markdown',
     'markdown_inline',
     'bash',
+    'commonlisp',
     'elixir',
     'go',
     'gotmpl',
@@ -212,6 +388,16 @@ now_if_args(function()
   end
   local ts_start = function(ev) Config.start_treesitter(ev.buf) end
   Config.new_autocmd('FileType', filetypes, ts_start, 'Start tree-sitter')
+end)
+
+-- Lisp structural editing ====================================================
+
+now_if_args(function()
+  add({ 'https://github.com/julienvincent/nvim-paredit' })
+
+  require('nvim-paredit').setup({
+    filetypes = { 'lisp' },
+  })
 end)
 
 -- Language servers ===========================================================

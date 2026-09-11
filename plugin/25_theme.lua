@@ -1,4 +1,4 @@
--- Modus Vivendi with the black surfaces used by the daily Helix configuration.
+-- Kanagawa Dragon with the black surfaces used by the daily Helix configuration.
 Config.now(function()
   require('modus-themes').setup({
     style = 'modus_vivendi',
@@ -36,7 +36,6 @@ Config.now(function()
       highlights.AerialGuide = { fg = colors.fg_dim, bg = black }
     end,
   })
-
   local ok, kanagawa = pcall(require, 'kanagawa')
   if not ok then return end
 
@@ -48,7 +47,6 @@ Config.now(function()
           ui = {
             bg = '#000000',
             bg_dim = '#111111',
-            bg_m3 = '#000000',
             bg_m2 = '#000000',
             bg_m1 = '#000000',
             bg_gutter = '#000000',
