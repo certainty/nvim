@@ -181,6 +181,7 @@ now_if_args(function()
     'helm',
     'html',
     'json',
+    'odin',
     'ruby',
     'rust',
     'scala',

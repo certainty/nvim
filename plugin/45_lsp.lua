@@ -37,6 +37,7 @@ now_if_args(function()
     'bashls',
     'html',
     'expert',
+    'ols',
   })
 
   local metals_group = vim.api.nvim_create_augroup('nvim-metals', { clear = true })
@@ -64,6 +65,7 @@ Config.lsp_format_client = {
   elixir = 'expert',
   go = 'gopls',
   json = 'jsonls',
+  odin = 'ols',
   ruby = 'ruby_lsp',
   rust = 'rust_analyzer',
   scala = 'metals',
@@ -97,7 +99,7 @@ now_if_args(function()
   local format_group = vim.api.nvim_create_augroup('lsp-format-on-save', { clear = true })
   vim.api.nvim_create_autocmd('BufWritePre', {
     group = format_group,
-    pattern = { '*.go', '*.rs', '*.scala', '*.rb', '*.json', '*.sh', '*.bash', '*.ex', '*.exs' },
+    pattern = { '*.go', '*.rs', '*.scala', '*.rb', '*.json', '*.sh', '*.bash', '*.ex', '*.exs', '*.odin' },
     callback = function(ev) Config.lsp_format(ev.buf) end,
   })
 

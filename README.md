@@ -84,6 +84,7 @@ server supports it.
 | Bash | `bash-language-server` | |
 | HTML | `vscode-html-language-server` | |
 | Elixir | `expert` | Install with `mise use expert` or `brew install expert`. |
+| Odin | `ols` | Install [ols](https://github.com/DanielGavin/ols); keep `odin` on PATH so core libraries resolve. Optional `ols.json` at the workspace root. |
 
 Helm templates work in arbitrary names below a chart's `templates/` directory,
 including `*.gotmpl`; presence of an ancestor `Chart.yaml` decides Helm mode.
@@ -99,6 +100,8 @@ Outside a chart, `*.gotmpl` uses `gopls`.
   project's Bundler executable. `ruby-lsp --version` must print a version.
 - Missing Expert: install it with `mise use expert` or `brew install expert`,
   then restart Neovim.
+- Missing OLS: install [ols](https://github.com/DanielGavin/ols) so `ols` is on
+  PATH, then confirm with `:echo executable('ols')`.
 - Wrong Helm behavior: confirm file is below a directory with ancestor
   `Chart.yaml`; inspect `:set filetype?`.
 - Tree-sitter error: run `:checkhealth vim.treesitter nvim-treesitter`, then
