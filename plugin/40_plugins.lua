@@ -95,6 +95,59 @@ Config.later(function()
   require('aerial').setup(Config.aerial_config)
 end)
 
+-- Markdown renderer =========================================================
+
+later(function()
+  add({ 'https://github.com/MeanderingProgrammer/render-markdown.nvim' })
+
+  require('render-markdown').setup({
+    enabled = true,
+    file_types = { 'markdown' },
+    anti_conceal = { enabled = true },
+    heading = {
+      position = 'inline',
+      width = 'block',
+      border = true,
+    },
+    checkbox = {
+      unchecked = { icon = '󰄱 ' },
+      checked = { icon = '󰱒 ' },
+    },
+    code = {
+      sign = false,
+      width = 'block',
+      border = 'thick',
+      right_pad = 1,
+    },
+    completions = { blink = { enabled = true } },
+    win_options = {
+      conceallevel = { default = vim.o.conceallevel, rendered = 3 },
+      concealcursor = { default = vim.o.concealcursor, rendered = '' },
+    },
+  })
+
+  vim.keymap.set('n', '<LocalLeader>mr', '<Cmd>RenderMarkdown toggle<CR>', { desc = 'Toggle Markdown rendering' })
+end)
+
+-- Zettelkasten notes ========================================================
+
+-- `zk` itself is configured as a native Neovim LSP in 'plugin/45_lsp.lua'.
+-- Keep its lifecycle there: zk-nvim adds notebook commands and MiniPick UI,
+-- but must not start a second client for the same Markdown buffer.
+later(function()
+  add({ 'https://github.com/zk-org/zk-nvim' })
+
+  if vim.fn.executable('zk') == 0 then
+    vim.notify('zk-nvim needs the `zk` executable on PATH', vim.log.levels.WARN)
+    return
+  end
+
+  require('zk').setup({
+    picker = 'minipick',
+    lsp = { auto_attach = { enabled = false } },
+  })
+end)
+
 -- Git interface ==============================================================
 
 later(function()
@@ -107,8 +160,8 @@ end)
 -- Debugging ==================================================================
 
 -- Debug Adapter Protocol (DAP) support. Debug adapters are installed outside
--- Neovim: LLVM provides `lldb-dap` for Odin and Zig, while Delve provides
--- `dlv` for Go. See README for the required commands.
+-- Neovim: LLVM provides `lldb-dap` for Odin, Rust, and Zig, while Delve
+-- provides `dlv` for Go. See README for the required commands.
 now_if_args(function()
   add({
     'https://github.com/mfussenegger/nvim-dap',
@@ -145,6 +198,7 @@ now_if_args(function()
   }
   dap.configurations.zig = { vim.deepcopy(lldb_launch) }
   dap.configurations.odin = { vim.deepcopy(lldb_launch) }
+  dap.configurations.rust = { vim.deepcopy(lldb_launch) }
   dap.configurations.go = {
     {
       name = 'Launch package', type = 'delve', request = 'launch', mode = 'debug', program = '${file}',
@@ -216,10 +270,10 @@ later(function()
   end, { desc = 'Restart most recent Overseer task' })
 
   vim.cmd.cnoreabbrev('OS OverseerShell')
-  vim.keymap.set('n', '<Leader>$$', '<Cmd>OverseerRun<CR>', { desc = 'Run Overseer task' })
-  vim.keymap.set('n', '<Leader>$r', '<Cmd>OverseerRestartLast<CR>', { desc = 'Restart last Overseer task' })
-  vim.keymap.set('n', '<Leader>$s', ':OverseerShell ', { desc = 'Run shell command with Overseer' })
-  vim.keymap.set('n', '<Leader>$t', '<Cmd>OverseerToggle<CR>', { desc = 'Toggle Overseer' })
+  vim.keymap.set('n', '<Leader>tt', '<Cmd>OverseerRun<CR>', { desc = 'Run Overseer task' })
+  vim.keymap.set('n', '<Leader>tr', '<Cmd>OverseerRestartLast<CR>', { desc = 'Restart last Overseer task' })
+  vim.keymap.set('n', '<Leader>ts', ':OverseerShell ', { desc = 'Run shell command with Overseer' })
+  vim.keymap.set('n', '<Leader>to', '<Cmd>OverseerToggle<CR>', { desc = 'Toggle Overseer' })
   vim.keymap.set('n', '<LocalLeader>tt', function()
     require('overseer').run_template({ tags = { require('overseer').TAG.TEST }, first = false })
   end, { desc = 'Run test task' })
@@ -431,9 +485,11 @@ now_if_args(function()
     'vimdoc',
     'markdown',
     'markdown_inline',
+    'ada',
     'bash',
     'commonlisp',
     'elixir',
+    'erlang',
     'go',
     'gotmpl',
     'helm',
