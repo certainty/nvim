@@ -106,9 +106,7 @@ now_if_args(function()
   local format_group = vim.api.nvim_create_augroup('lsp-format-on-save', { clear = true })
   vim.api.nvim_create_autocmd('BufWritePre', {
     group = format_group,
-    pattern = {
-      '*.adb', '*.ads', '*.ada', '*.go', '*.rs', '*.scala', '*.rb', '*.json', '*.sh', '*.bash', '*.ex', '*.exs', '*.zig' '*.odin',
-    },
+    pattern = {'*.adb', '*.ads', '*.ada', '*.gpr', '*.go', '*.rs', '*.scala', '*.rb', '*.json', '*.sh', '*.bash', '*.ex', '*.exs', '*.zig', '*.odin', '*.erl'},
     callback = function(ev) Config.lsp_format(ev.buf) end,
   })
 

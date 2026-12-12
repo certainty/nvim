@@ -25,7 +25,16 @@ vim.g.maplocalleader = ',' -- Use `,` as <LocalLeader> key
 
 vim.o.mouse       = 'a'            -- Enable mouse
 vim.o.mousescroll = 'ver:25,hor:6' -- Customize mouse scroll
-vim.g.clipboard   = '+'        -- Use OSC 52 for explicit `+` clipboard access
+vim.g.clipboard = {
+  name = "wl-clipboard",
+  copy = {
+    ["+"] = "wl-copy",
+  },
+  paste = {
+    ["+"] = "wl-paste --no-newline",
+  },
+  cache_enabled = 0,
+}
 vim.o.clipboard   = ''             -- Keep default yank and paste in unnamed register
 vim.o.switchbuf   = 'usetab'       -- Use already opened buffers when switching
 vim.o.undofile    = true           -- Enable persistent undo
