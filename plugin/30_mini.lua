@@ -286,6 +286,11 @@ later(function()
       { mode = { 'n', 'x' }, keys = 'z' },        -- `z` key
     },
   })
+
+  -- Describe the native Neovim 0.13 multicursor keys, which mini.clue's
+  -- static `square_brackets()` clue list predates.
+  MiniClue.set_mapping_desc('n', '[C', 'Previous multicursor')
+  MiniClue.set_mapping_desc('n', ']C', 'Next multicursor')
 end)
 
 -- Tweak and save any color scheme. Contains utility functions to work with
