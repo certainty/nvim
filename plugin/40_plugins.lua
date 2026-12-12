@@ -129,22 +129,40 @@ later(function()
   vim.keymap.set('n', '<LocalLeader>mr', '<Cmd>RenderMarkdown toggle<CR>', { desc = 'Toggle Markdown rendering' })
 end)
 
--- Zettelkasten notes ========================================================
+-- Org mode ==================================================================
 
--- `zk` itself is configured as a native Neovim LSP in 'plugin/45_lsp.lua'.
--- Keep its lifecycle there: zk-nvim adds notebook commands and MiniPick UI,
--- but must not start a second client for the same Markdown buffer.
 later(function()
-  add({ 'https://github.com/zk-org/zk-nvim' })
+  add({ 'https://github.com/xheisenbugx/org.nvim' })
 
-  if vim.fn.executable('zk') == 0 then
-    vim.notify('zk-nvim needs the `zk` executable on PATH', vim.log.levels.WARN)
-    return
-  end
+  local ok, org = pcall(require, 'org')
+  if not ok then return end
 
-  require('zk').setup({
-    picker = 'minipick',
-    lsp = { auto_attach = { enabled = false } },
+  local notes = Config.org_default_notes_file or '~/org/inbox.org'
+  org.setup({
+    org_directory = Config.org_directory or '~/org',
+    agenda_files = Config.org_agenda_files or { '~/org/**/*.org' },
+    agenda = Config.org_agenda,
+    default_notes_file = notes,
+    todo_keywords = Config.org_todo_keywords
+      or { 'TODO(t!) DOING(g!) BLOCKED(b@) | DONE(d!) CANCELLED(c@)' },
+    log_done = 'time',
+    log_into_drawer = 'LOGBOOK',
+    ui = Config.org_ui or {
+      indent_mode = true,
+      bullets = { '◉', '○', '◈', '◇', '✳' },
+    },
+    capture = Config.org_capture or {
+      templates = {
+        n = { description = 'Note', template = '* %?\n  %U', target = notes },
+        t = { description = 'Task', template = '* TODO %?\n  %U\n  %a', target = notes },
+      },
+    },
+  })
+
+  -- Open the agenda in a narrow right-side split (20% of the screen width).
+  vim.api.nvim_create_autocmd('User', {
+    pattern = 'OrgAgendaFinalize',
+    callback = function() vim.cmd('vertical resize 20%') end,
   })
 end)
 
@@ -196,9 +214,7 @@ now_if_args(function()
     stopOnEntry = false,
     args = {},
   }
-  dap.configurations.zig = { vim.deepcopy(lldb_launch) }
   dap.configurations.odin = { vim.deepcopy(lldb_launch) }
-  dap.configurations.rust = { vim.deepcopy(lldb_launch) }
   dap.configurations.go = {
     {
       name = 'Launch package', type = 'delve', request = 'launch', mode = 'debug', program = '${file}',
@@ -240,44 +256,53 @@ now_if_args(function()
   map('x', 'w', '<Cmd>DapViewWatch<CR>', 'Watch selected expression')
 end)
 
--- Run commands ===============================================================
+-- Alternative files (source <-> test, etc.) ==================================
 
 later(function()
-  add({ {
-    src = 'https://github.com/stevearc/overseer.nvim',
-    version = vim.version.range('2.*'),
-  } })
+  add({ 'https://github.com/rgroli/other.nvim' })
 
-  require('overseer').setup()
-  vim.api.nvim_create_user_command('OverseerRestartLast', function()
-    local overseer = require('overseer')
-    local task_list = require('overseer.task_list')
-    local tasks = overseer.list_tasks({
-      status = {
-        overseer.STATUS.SUCCESS,
-        overseer.STATUS.FAILURE,
-        overseer.STATUS.CANCELED,
-      },
-      sort = task_list.sort_finished_recently,
-    })
+  local ok, other = pcall(require, 'other-nvim')
+  if not ok then return end
 
-    if vim.tbl_isempty(tasks) then
-      vim.notify('No completed Overseer task to restart', vim.log.levels.WARN)
-      return
-    end
-
-    overseer.run_action(tasks[1], 'restart')
-  end, { desc = 'Restart most recent Overseer task' })
-
-  vim.cmd.cnoreabbrev('OS OverseerShell')
-  vim.keymap.set('n', '<Leader>tt', '<Cmd>OverseerRun<CR>', { desc = 'Run Overseer task' })
-  vim.keymap.set('n', '<Leader>tr', '<Cmd>OverseerRestartLast<CR>', { desc = 'Restart last Overseer task' })
-  vim.keymap.set('n', '<Leader>ts', ':OverseerShell ', { desc = 'Run shell command with Overseer' })
-  vim.keymap.set('n', '<Leader>to', '<Cmd>OverseerToggle<CR>', { desc = 'Toggle Overseer' })
-  vim.keymap.set('n', '<LocalLeader>tt', function()
-    require('overseer').run_template({ tags = { require('overseer').TAG.TEST }, first = false })
-  end, { desc = 'Run test task' })
+  other.setup({
+    mappings = { 'rails', 'golang', 'elixir' },
+  })
+  vim.keymap.set('n', '<Leader>la', '<Cmd>Other<CR>', { desc = 'Open alternative file' })
+  vim.keymap.set('n', '<Leader>lt', '<Cmd>Other test<CR>', { desc = 'Open test for file' })
+  vim.keymap.set('n', '<Leader>lv', '<Cmd>OtherVSplit<CR>', { desc = 'Alternative file in vsplit' })
 end)
+
+-- Compile and test (Emacs compile-mode via :make + quickfix) ================
+
+-- `:make` runs `makeprg` and parses `errorformat` into the quickfix list,
+-- which quicker.nvim surfaces. Per-filetype commands are declared here and can
+-- be extended in `custom.lua`.
+Config.compile_cmds = vim.tbl_deep_extend('keep', Config.compile_cmds or {}, {
+  go = { cmd = 'go build ./...', efm = '%f:%l:%c: %m' },
+})
+
+Config.test_cmds = vim.tbl_deep_extend('keep', Config.test_cmds or {}, {
+  go = { cmd = 'go test ./...', efm = '%f:%l:%c: %m' },
+  ruby = { cmd = 'bundle exec rspec', efm = '%f:%l: %m' },
+  scala = { cmd = 'sbt test', efm = '%f:%l: %m' },
+  sbt = { cmd = 'sbt test', efm = '%f:%l: %m' },
+})
+
+local function run_make(spec)
+  if not spec then
+    vim.notify('No command for filetype ' .. vim.bo.filetype, vim.log.levels.WARN)
+    return
+  end
+  vim.bo.makeprg = spec.cmd
+  vim.bo.errorformat = spec.efm or '%f:%l:%c: %m'
+  vim.cmd.make()
+end
+
+Config.compile = function() run_make(Config.compile_cmds[vim.bo.filetype]) end
+Config.test = function() run_make(Config.test_cmds[vim.bo.filetype]) end
+
+vim.keymap.set('n', '<Leader>mc', Config.compile, { desc = 'Compile (make)' })
+vim.keymap.set('n', '<Leader>mt', Config.test, { desc = 'Run tests (make)' })
 
 -- Run qfl on steroids =======================================================
 
@@ -295,54 +320,32 @@ end)
 later(function()
   add({ 'https://github.com/nvim-lualine/lualine.nvim' })
 
-  -- Upstream `examples/evil_lualine.lua`, with status components provided by
-  -- the installed Overseer and Aerial plugins.
-  local lualine = require('lualine')
-  lualine.setup({})
+  require('lualine').setup({
+    options = {
+      theme = 'auto',
+      component_separators = { left = ' ', right = ' ' },
+      section_separators = { left = '', right = '' },
+    },
+    sections = {
+      lualine_a = { 'mode' },
+      lualine_b = { 'branch', 'diff', 'diagnostics' },
+      lualine_c = { 'filename' },
+      lualine_x = { 'filetype' },
+      lualine_y = { 'progress' },
+      lualine_z = { 'location' },
+    },
+  })
 end)
 
 -- Multiple cursors ===========================================================
-
-Config.now(function()
-  add({ { src = 'https://github.com/jake-stewart/multicursor.nvim', version = '1.0' } })
-
-  local mc = require('multicursor-nvim')
-  mc.setup()
-
-  local modes = { 'n', 'x' }
-  local set = function(lhs, rhs, desc)
-    vim.keymap.set(modes, '<Leader>m' .. lhs, rhs, { desc = desc })
-  end
-
-  set('o', mc.addCursorOperator, 'Cursor Operator')
-  set('j', function() mc.lineAddCursor(1) end, 'Cursor below')
-  set('k', function() mc.lineAddCursor(-1) end, 'Cursor above')
-  set('n', function() mc.matchAddCursor(1) end, 'Next match')
-  set('N', function() mc.matchAddCursor(-1) end, 'Previous match')
-  set('s', function() mc.matchSkipCursor(1) end, 'Skip next match')
-  set('S', function() mc.matchSkipCursor(-1) end, 'Skip previous match')
-  set('q', mc.toggleCursor, 'Toggle cursor synchronization')
-  set('c', mc.clearCursors, 'Clear cursors')
-
-  mc.addKeymapLayer(function(layer_set)
-    layer_set(modes, '<C-p>', mc.prevCursor, { desc = 'Previous cursor' })
-    layer_set(modes, '<C-n>', mc.nextCursor, { desc = 'Next cursor' })
-
-    layer_set(modes, '<A-p>', function() mc.matchAddCursor(-1) end, { desc = "Previous match"})
-    layer_set(modes, '<C-,>', function() mc.matchSkipCursor(1) end, { desc = "Skip next match" })
-    layer_set(modes, '<A-n>', function() mc.matchAddCursor(1) end, { desc = 'Next match' })
-    layer_set(modes, '<C-,>', function() mc.matchSkipCursor(-1) end, { desc = "Skip prev match" })
-
-    layer_set(modes, '<C-c>', mc.deleteCursor, { desc = 'Delete cursor' })
-    layer_set("n", "<esc>", function()
-                if not mc.cursorsEnabled() then
-                    mc.enableCursors()
-                else
-                    mc.clearCursors()
-                end
-            end)
-  end)
-end)
+-- Neovim 0.13 ships native multicursor support (see :h multicursor). Defaults:
+--   Q          toggle a cursor at the current position
+--   zq{motion} place cursors at motion targets (zqw words, zqgn matches)
+--   q=         toggle follow mode
+--   gQ         restore previous cursors
+--   ]C / [C    next / previous cursor
+--   CTRL-L     clear all cursors
+--   g<C-a>     insert ascending counter at each cursor
 
 -- Tree-sitter ================================================================
 
@@ -383,34 +386,25 @@ now_if_args(function()
   -- After changing this, restart Neovim once to install necessary parsers. Wait
   -- for the installation to finish before opening a file for added language(s).
   Config.treesitter_languages = {
-    -- These are already pre-installed with Neovim. Used as an example.
     'lua',
     'vimdoc',
     'markdown',
     'markdown_inline',
     'ada',
     'bash',
-    'commonlisp',
+    'css',
     'elixir',
-    'erlang',
     'go',
     'gotmpl',
     'helm',
     'html',
+    'ini',
     'json',
     'odin',
     'ruby',
-    'rust',
     'scala',
-    'odin',
+    'toml',
     'yaml',
-    'zig',
-    -- No maintained Tree-sitter parser is available for Org.
-    -- Add here more languages with which you want to use tree-sitter
-    -- To see available languages:
-    -- - Execute `:=require('nvim-treesitter').get_available()`
-    -- - Visit 'SUPPORTED_LANGUAGES.md' file at
-    --   https://github.com/nvim-treesitter/nvim-treesitter/blob/main
   }
   local isnt_installed = function(lang)
     return #vim.api.nvim_get_runtime_file('parser/' .. lang .. '.*', false) == 0
@@ -431,16 +425,6 @@ now_if_args(function()
   end
   local ts_start = function(ev) Config.start_treesitter(ev.buf) end
   Config.new_autocmd('FileType', filetypes, ts_start, 'Start tree-sitter')
-end)
-
--- Lisp structural editing ====================================================
-
-now_if_args(function()
-  add({ 'https://github.com/julienvincent/nvim-paredit' })
-
-  require('nvim-paredit').setup({
-    filetypes = { 'lisp' },
-  })
 end)
 
 -- Language servers ===========================================================

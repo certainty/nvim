@@ -100,7 +100,6 @@ end
 vim.pack.add({
   'https://github.com/nvim-mini/mini.nvim',
   'https://github.com/miikanissi/modus-themes.nvim',
-  'https://github.com/rebelot/kanagawa.nvim',
 })
 
 -- Loading helpers used to organize config into fail-safe parts. Example usage:
@@ -125,3 +124,17 @@ Config.later = function(f) misc.safely('later', f) end
 Config.now_if_args = vim.fn.argc(-1) > 0 and Config.now or Config.later
 Config.on_event = function(ev, f) misc.safely('event:' .. ev, f) end
 Config.on_filetype = function(ft, f) misc.safely('filetype:' .. ft, f) end
+
+-- Defaults that personal `custom.lua` (gitignored) may override.
+Config.org_directory = '~/org'
+Config.org_agenda_files = { '~/org/**/*.org' }
+Config.org_default_notes_file = '~/org/inbox.org'
+Config.org_tasks_file = '~/org/tasks.org'
+Config.notes_directory = '~/org'
+
+-- Load optional personal overrides. `custom.lua` is gitignored; copy
+-- `custom.lua.example` and edit paths, theme, and language preferences there.
+-- It is sourced here (after `Config` is defined, before `plugin/` files) so its
+-- settings are available to the rest of the configuration.
+local custom_path = vim.fn.stdpath('config') .. '/custom.lua'
+if vim.fn.filereadable(custom_path) == 1 then dofile(custom_path) end

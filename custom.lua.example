@@ -1,0 +1,54 @@
+-- Personal configuration overrides.
+--
+-- Copy this file to `custom.lua` (same directory, gitignored) and edit it.
+-- It is sourced after `init.lua` defines the shared `Config` global and before
+-- the numbered `plugin/*.lua` files load, so anything set here is picked up by
+-- the rest of the configuration.
+
+-- Org mode ===================================================================
+-- Paths mirror the Emacs config (~/.emacs.d/custom.el).
+Config.org_directory = '~/Personal/Synchronized/Org'
+Config.org_agenda_files = { '~/Personal/Synchronized/Org/obligations.org' }
+Config.org_default_notes_file = '~/Personal/Synchronized/Org/jots.org'
+Config.org_tasks_file = '~/Personal/Synchronized/Org/obligations.org'
+Config.notes_directory = '~/Personal/Synchronized/Org'
+
+-- TODO keyword workflow (matches Emacs org-todo-keywords).
+Config.org_todo_keywords = { 'TODO(t!) DOING(g!) BLOCKED(b@) | DONE(d!) CANCELLED(c@)' }
+
+-- Capture templates (matches Emacs org-capture-templates).
+Config.org_capture = {
+  window = 'split', -- bottom (matches Emacs)
+  templates = {
+    n = { description = 'Jot', template = '* %?\n  %U', target = '~/Personal/Synchronized/Org/jots.org' },
+    t = { description = 'Task', template = '* TODO %?\n  %U\n  %a', target = '~/Personal/Synchronized/Org/obligations.org' },
+  },
+}
+
+-- Custom agenda commands (matches Emacs org-agenda-custom-commands).
+Config.org_agenda = {
+  window = 'vsplit',
+  custom_commands = {
+    v = {
+      description = 'Task overview',
+      types = {
+        { type = 'tags_todo', match = '+next', header = 'Next' },
+        { type = 'tags_todo', match = '+PRIORITY="A"', header = 'Important, unscheduled' },
+        { type = 'tags_todo', match = 'DEADLINE<"<today>"|SCHEDULED<"<today>"', header = 'Overdue' },
+        { type = 'agenda', span = 'day', header = 'Today' },
+        { type = 'agenda', span = 'day', start_day = '+1d', header = 'Next two days' },
+      },
+    },
+    D = { description = 'Doing', type = 'todo', match = 'DOING', header = 'Doing' },
+  },
+}
+
+-- Compile / test commands ====================================================
+-- These are merged over the defaults in plugin/40_plugins.lua (your entries win).
+-- Config.compile_cmds = { ruby = { cmd = 'bundle exec rubocop', efm = '%f:%l:%c: %m' } }
+-- Config.test_cmds = { ruby = { cmd = 'bin/rails test', efm = '%f:%l: %m' } }
+
+-- Theme ======================================================================
+-- By default the theme follows the OS color scheme (light -> Modus Operandi,
+-- dark -> Modus Vivendi). Uncomment to force a fixed mode instead:
+-- vim.o.background = 'dark' -- or 'light'

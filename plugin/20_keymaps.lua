@@ -19,23 +19,7 @@ end
 nmap('[p', '<Cmd>exe "iput! " . v:register<CR>', 'Paste Above')
 nmap(']p', '<Cmd>exe "iput "  . v:register<CR>', 'Paste Below')
 
--- Match and Git hunk mappings. Textobjects use Neovim's native `a`/`i` grammar.
-nmap('mm', '%', 'Matching bracket')
 nmap('gw', function() MiniJump2d.start(MiniJump2d.builtin_opts.word_start) end, 'Jump to word')
-local select_git_hunk = function()
-  local ok = pcall(MiniDiff.textobject)
-  if not ok then vim.notify('No Git hunk under cursor', vim.log.levels.INFO) end
-end
-nmap('mig', select_git_hunk, 'Git hunk textobject')
-
--- `mg` selects and overlays current hunk. Press it again in Visual mode for
--- Git range history/details through `MiniGit.show_at_cursor()`.
-local show_hunk_details = function()
-  MiniDiff.toggle_overlay()
-  select_git_hunk()
-end
-nmap('mg', show_hunk_details, 'Git hunk details')
-vim.keymap.set('x', 'mg', '<Cmd>lua MiniGit.show_at_cursor()<CR>', { desc = 'Git hunk history' })
 
 -- Many general mappings are created by 'mini.basics'. See 'plugin/30_mini.lua'
 
@@ -45,15 +29,14 @@ vim.keymap.set('x', 'mg', '<Cmd>lua MiniGit.show_at_cursor()<CR>', { desc = 'Git
 
 -- Space mappings =============================================================
 
--- Keep Space mode small and direct, matching the daily Helix contract. Groups
--- exist only where an action must have a second key.
+-- Leader/LocalLeader groups shown by mini.clue.
 Config.leader_group_clues = {
-  { mode = 'n', keys = '<Leader>m', desc = '+Cursors' },
-  { mode = 'n', keys = '<Leader>n', desc = '+Notes' },
-  { mode = 'n', keys = '<Leader>t', desc = '+Run commands' },
+  { mode = 'n', keys = '<Leader>l', desc = '+Other' },
+  { mode = 'n', keys = '<Leader>m', desc = '+Make' },
+  { mode = 'n', keys = '<Leader>j', desc = '+Jot' },
+  { mode = 'n', keys = '<Leader>o', desc = '+Org' },
+  { mode = 'n', keys = '<Leader>t', desc = '+Tasks' },
   { mode = 'n', keys = '<LocalLeader>d', desc = '+Debug' },
-  { mode = 'n', keys = '<LocalLeader>t', desc = '+Tests' },
-  { mode = 'x', keys = '<Leader>m', desc = '+Cursors' },
   { mode = 'n', keys = '<Leader>w', desc = '+Windows' },
 }
 
@@ -106,9 +89,6 @@ Config.mini_ai_clues = {
   { mode = { 'n' }, keys = 'sh', desc = 'Surround highlight' },
   { mode = { 'n' }, keys = 'sf', desc = 'Surround find' },
   { mode = { 'n' }, keys = 'sF', desc = 'Surround find backwards' },
-  { mode = { 'n', 'x' }, keys = 'ms', desc = 'Surround add (Helix)' },
-  { mode = { 'n' }, keys = 'mr', desc = 'Surround replace (Helix)' },
-  { mode = { 'n' }, keys = 'md', desc = 'Surround delete (Helix)' },
 }
 
 local nmap_leader = function(key, rhs, desc)
@@ -138,52 +118,22 @@ local toggle_visual_line_comments = function()
   MiniComment.toggle_lines(math.min(first, last), math.max(first, last))
 end
 
-local notebook_directory = function()
-  local path = vim.env.ZK_NOTEBOOK_DIR
-  if path and path ~= '' then return path end
-
-  vim.notify('Set ZK_NOTEBOOK_DIR before using note mappings', vim.log.levels.ERROR)
-end
-
-local open_scratch_note = function()
-  local notebook = notebook_directory()
-  if not notebook then return end
-
-  local scratch = vim.fs.joinpath(notebook, 'scratch.md')
-  if vim.fn.filereadable(scratch) == 0 then
-    vim.notify('Scratch note does not exist: ' .. scratch, vim.log.levels.ERROR)
-    return
-  end
-
-  vim.cmd.edit(vim.fn.fnameescape(scratch))
-  vim.cmd.normal({ args = { 'G' }, bang = true })
-end
-
-local zk_command = function(name, options)
-  local notebook = notebook_directory()
-  if not notebook then return end
-
-  options = vim.tbl_extend('force', { notebook_path = notebook }, options or {})
-  require('zk.commands').get(name)(options)
-end
-
-local search_notes = function()
-  vim.ui.input({ prompt = 'Search notes: ' }, function(query)
-    if query and query ~= '' then
-      zk_command('ZkNotes', { sort = { 'modified' }, match = { query } })
-    end
-  end)
-end
-
-local create_named_note = function()
-  vim.ui.input({ prompt = 'Note title: ' }, function(title)
-    if title and title ~= '' then zk_command('ZkNew', { title = title }) end
-  end)
-end
-
--- Oil follows Helix's direct Space-mode explorer mappings.
+-- Oil explorer mappings.
 local open_oil_parent = function()
   require('oil').open(current_directory())
+end
+
+-- Org helpers (org.nvim). Paths come from custom.lua.
+local org_path = function(path) return vim.fn.expand(path) end
+local notes_directory = function() return org_path(Config.notes_directory or Config.org_directory or '~/org') end
+local jots_file = function() return org_path(Config.org_default_notes_file or '~/org/inbox.org') end
+local tasks_file = function()
+  return org_path(Config.org_tasks_file or Config.org_default_notes_file or '~/org/inbox.org')
+end
+
+local org_action = function(method, ...)
+  local ok, org = pcall(require, 'org')
+  if ok then org[method](...) end
 end
 
 nmap_leader('e', '<Cmd>Oil<CR>', 'Oil project root')
@@ -193,15 +143,12 @@ nmap('-', open_oil_parent, 'Oil parent directory')
 nmap_leader('f', '<Cmd>Pick files<CR>', 'Files at project root')
 nmap_leader('F', pick_current_directory_files, 'Files in current directory')
 nmap_leader('b', '<Cmd>Pick buffers<CR>', 'Buffers')
-nmap_leader('j', '<Cmd>Pick list scope="jump"<CR>', 'Jumplist')
 nmap_leader('g', '<Cmd>Pick git_files scope="modified"<CR>', 'Changed files')
-nmap_leader('nc', open_scratch_note, 'Open scratch note')
-nmap_leader('nn', create_named_note, 'Create named note')
-nmap_leader('no', function() zk_command('ZkNotes', { sort = { 'modified' } }) end, 'Browse notes')
-nmap_leader('nf', search_notes, 'Search notes')
+nmap_leader('J', '<Cmd>Pick list scope="jump"<CR>', 'Jumplist')
 nmap_leader('s', '<Cmd>AerialToggle<CR>', 'Toggle outline')
 nmap_leader('d', '<Cmd>Pick diagnostic scope="current"<CR>', 'Document diagnostics')
 nmap_leader('D', '<Cmd>Pick diagnostic scope="all"<CR>', 'Workspace diagnostics')
+nmap_leader('|', '<Cmd>vsplit<CR>', 'Vertical split')
 nmap_leader('ww', '<Cmd>wincmd w<CR>', 'Next window')
 nmap_leader('wv', '<Cmd>vsplit<CR>', 'Vertical split')
 nmap_leader('ws', '<Cmd>split<CR>', 'Horizontal split')
@@ -216,22 +163,28 @@ nmap_leader('wJ', '<Cmd>wincmd J<CR>', 'Move window down')
 nmap_leader('wK', '<Cmd>wincmd K<CR>', 'Move window up')
 nmap_leader('wL', '<Cmd>wincmd L<CR>', 'Move window right')
 nmap_leader('c', toggle_current_line_comment, 'Toggle line comment')
--- MiniComment only supports line comments. Keep Helix's `C` binding as the
--- closest equivalent instead of advertising unavailable block comments.
-nmap_leader('C', toggle_current_line_comment, 'Toggle line comment (no block support)')
 nmap_leader('p', '"+p', 'Paste after from clipboard')
 nmap_leader('P', '"+P', 'Paste before from clipboard')
 nmap_leader('y', '"+y', 'Yank to clipboard')
 nmap_leader('Y', '"+Y', 'Yank line to clipboard')
 nmap_leader('R', '"_d"+P', 'Replace with clipboard')
-nmap_leader('/', '<Cmd>Pick grep_live<CR>', 'Workspace grep')
+nmap_leader('/', '<Cmd>Pick grep_live<CR>', 'Ripgrep in project')
 nmap_leader('?', '<Cmd>Pick commands<CR>', 'Command picker')
 nmap_leader('*', '<Cmd>Pick grep pattern="<cword>"<CR>', 'Workspace grep current word')
 
+-- Org: tasks and notes (mirrors the Emacs leader's task/notes submaps).
+nmap_leader('tt', function() org_action('agenda') end, 'Open agenda')
+nmap_leader('tx', function() org_action('capture', 't') end, 'Capture task')
+nmap_leader('te', function() vim.cmd.edit(vim.fn.fnameescape(tasks_file())) end, 'Open tasks file')
+nmap_leader('oo', function() org_action('agenda', 'v') end, 'Task overview agenda')
+nmap_leader('jj', function() org_action('capture', 'n') end, 'Jot note')
+nmap_leader('jJ', function() vim.cmd.edit(vim.fn.fnameescape(jots_file())) end, 'Open jots')
+nmap_leader('je', function() require('oil').open(notes_directory()) end, 'Notes directory')
+nmap_leader('jf', function() MiniPick.builtin.files(nil, { source = { cwd = notes_directory() } }) end, 'Find note')
+nmap_leader('j/', function() MiniPick.builtin.grep_live(nil, { source = { cwd = notes_directory() } }) end, 'Ripgrep notes')
+
 xmap_leader('c', toggle_visual_line_comments, 'Toggle selection line comments')
-xmap_leader('C', toggle_visual_line_comments, 'Toggle selection line comments (no block support)')
 xmap_leader('p', '"+p', 'Paste after from clipboard')
 xmap_leader('P', '"+P', 'Paste before from clipboard')
 xmap_leader('y', '"+y', 'Yank to clipboard')
 xmap_leader('R', '"_d"+P', 'Replace with clipboard')
-xmap_leader('nf', '<Cmd>ZkMatch<CR>', 'Search selected notes')

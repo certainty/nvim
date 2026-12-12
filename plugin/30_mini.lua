@@ -275,7 +275,6 @@ later(function()
       { mode = { 'n', 'x' }, keys = ']' },
       { mode =   'i',        keys = '<C-x>' },    -- Built-in completion
       { mode = { 'n', 'x' }, keys = 'g' },        -- `g` key
-      { mode =   'n',        keys = 'm' },        -- Match, surround, and Git mappings
       { mode = { 'o', 'x' }, keys = 'a' },        -- Around textobjects
       { mode = { 'o', 'x' }, keys = 'i' },        -- Inside textobjects
       { mode = { 'n', 'x' }, keys = "'" },        -- Marks
@@ -287,6 +286,11 @@ later(function()
       { mode = { 'n', 'x' }, keys = 'z' },        -- `z` key
     },
   })
+
+  -- Describe the native Neovim 0.13 multicursor keys, which mini.clue's
+  -- static `square_brackets()` clue list predates.
+  MiniClue.set_mapping_desc('n', '[C', 'Previous multicursor')
+  MiniClue.set_mapping_desc('n', ']C', 'Next multicursor')
 end)
 
 -- Tweak and save any color scheme. Contains utility functions to work with
@@ -337,10 +341,7 @@ later(function() require('mini.comment').setup() end)
 -- - `:h MiniDiff.gen_source` - available built-in sources
 later(function()
   local diff = require('mini.diff')
-  diff.setup({
-    source = { diff.gen_source.git() },
-    mappings = { textobject = 'mig' },
-  })
+  diff.setup({ source = { diff.gen_source.git() } })
 end)
 
 -- Git integration for more straightforward Git actions based on Neovim's state.
@@ -637,8 +638,8 @@ later(function() require('mini.splitjoin').setup() end)
 --
 -- Example usage (this may feel intimidating at first, but after practice it
 -- becomes second nature during text editing):
--- - `saiw)` / `msiw)` - *s*urround *a*dd (or its Helix-style alias) for
---                         *i*nside *w*ord parenthesis (`)`)
+-- - `saiw)` - *s*urround *a*dd for
+--             *i*nside *w*ord parenthesis (`)`)
 -- - `sdf`   - *s*urround *d*elete *f*unction call (like `f(var)` -> `var`)
 -- - `srb[`  - *s*urround *r*eplace *b*racket (any of [], (), {}) with padded `[`
 -- - `sf*`   - *s*urround *f*ind right part of `*` pair (like bold in markdown)
@@ -652,15 +653,7 @@ later(function() require('mini.splitjoin').setup() end)
 -- - `:h MiniSurround-builtin-surroundings` - list of all supported surroundings
 -- - `:h MiniSurround-surrounding-specification` - examples of custom surroundings
 -- - `:h MiniSurround-vim-surround-config` - alternative set of action mappings
-later(function()
-  require('mini.surround').setup()
-
-  -- Keep Mini's standard `s` grammar and offer Helix-style aliases for the
-  -- three editing actions used most often.
-  vim.keymap.set({ 'n', 'x' }, 'ms', 'sa', { remap = true, desc = 'Surround add (Helix)' })
-  vim.keymap.set('n', 'md', 'sd', { remap = true, desc = 'Surround delete (Helix)' })
-  vim.keymap.set('n', 'mr', 'sr', { remap = true, desc = 'Surround replace (Helix)' })
-end)
+later(function() require('mini.surround').setup() end)
 
 -- Highlight and remove trailspace. Temporarily stops highlighting in Insert mode
 -- to reduce noise when typing. Example usage:

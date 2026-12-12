@@ -15,7 +15,7 @@ end
 
 now_if_args(function()
   vim.filetype.add({
-    extension = { gotmpl = 'gotmpl', helm = 'helm', odin = 'odin', zig = 'zig' },
+    extension = { gotmpl = 'gotmpl', helm = 'helm', odin = 'odin' },
     pattern = {
       ['.*/templates/.*'] = function(path) return Config.lsp_filetype(path) end,
       ['.*%.yaml%.gotmpl'] = function(path) return Config.lsp_filetype(path) end,
@@ -31,16 +31,13 @@ now_if_args(function()
     'helm_ls',
     'yamlls',
     'jsonls',
-    'zk',
     'scls',
-    'rust_analyzer',
     'bashls',
     'html',
+    'cssls',
     'ada_ls',
     'expert',
     'ols',
-    'elp',
-    'zls',
   })
 
   local metals_group = vim.api.nvim_create_augroup('nvim-metals', { clear = true })
@@ -66,14 +63,13 @@ end)
 Config.lsp_format_client = {
   bash = 'bashls',
   ada = 'ada_ls',
+  css = 'cssls',
   elixir = 'expert',
   go = 'gopls',
   json = 'jsonls',
   odin = 'ols',
   ruby = 'ruby_lsp',
-  rust = 'rust_analyzer',
   scala = 'metals',
-  zig = 'zls',
 }
 
 Config.lsp_format = function(bufnr)
@@ -106,7 +102,7 @@ now_if_args(function()
   local format_group = vim.api.nvim_create_augroup('lsp-format-on-save', { clear = true })
   vim.api.nvim_create_autocmd('BufWritePre', {
     group = format_group,
-    pattern = {'*.adb', '*.ads', '*.ada', '*.gpr', '*.go', '*.rs', '*.scala', '*.rb', '*.json', '*.sh', '*.bash', '*.ex', '*.exs', '*.zig', '*.odin', '*.erl'},
+    pattern = {'*.adb', '*.ads', '*.ada', '*.gpr', '*.go', '*.scala', '*.rb', '*.json', '*.sh', '*.bash', '*.ex', '*.exs', '*.odin', '*.css'},
     callback = function(ev) Config.lsp_format(ev.buf) end,
   })
 

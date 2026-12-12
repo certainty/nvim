@@ -1,6 +1,6 @@
 return {
   cmd = { 'simple-completion-language-server' },
-  filetypes = { 'markdown', 'org' },
+  filetypes = { 'markdown' },
   root_markers = { '.git' },
   settings = {
     feature_words = true,
