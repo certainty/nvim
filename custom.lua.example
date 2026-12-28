@@ -44,7 +44,9 @@ Config.org_agenda = {
 }
 
 -- Compile / test commands ====================================================
--- These are merged over the defaults in plugin/40_plugins.lua (your entries win).
+-- Defaults prefilled in the `<Leader>mc` / `<Leader>mt` prompt and used with
+-- `:Compile` / `:Test`; merged over plugin/40_plugins.lua defaults (your entries
+-- win). `efm` is the 'errorformat' used to parse output into quickfix.
 -- Config.compile_cmds = { ruby = { cmd = 'bundle exec rubocop', efm = '%f:%l:%c: %m' } }
 -- Config.test_cmds = { ruby = { cmd = 'bin/rails test', efm = '%f:%l: %m' } }
 

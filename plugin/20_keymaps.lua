@@ -32,7 +32,7 @@ nmap('gw', function() MiniJump2d.start(MiniJump2d.builtin_opts.word_start) end, 
 -- Leader/LocalLeader groups shown by mini.clue.
 Config.leader_group_clues = {
   { mode = 'n', keys = '<Leader>l', desc = '+Other' },
-  { mode = 'n', keys = '<Leader>m', desc = '+Make' },
+  { mode = 'n', keys = '<Leader>m', desc = '+Compile' },
   { mode = 'n', keys = '<Leader>j', desc = '+Jot' },
   { mode = 'n', keys = '<Leader>o', desc = '+Org' },
   { mode = 'n', keys = '<Leader>t', desc = '+Tasks' },

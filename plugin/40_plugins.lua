@@ -272,11 +272,14 @@ later(function()
   vim.keymap.set('n', '<Leader>lv', '<Cmd>OtherVSplit<CR>', { desc = 'Alternative file in vsplit' })
 end)
 
--- Compile and test (Emacs compile-mode via :make + quickfix) ================
+-- Compile and test (Emacs compilation mode) =================================
 
--- `:make` runs `makeprg` and parses `errorformat` into the quickfix list,
--- which quicker.nvim surfaces. Per-filetype commands are declared here and can
--- be extended in `custom.lua`.
+-- Commands run asynchronously with output in the `*compilation*` buffer.
+-- Output is parsed with 'errorformat' into the quickfix list (surfaced by
+-- quicker.nvim). `<Leader>mc` / `<Leader>mt` prompt for a command, prefilled
+-- with the last command for this directory or the per-filetype default below;
+-- edit it to run any shell command. Per-filetype defaults can be extended in
+-- `custom.lua`.
 Config.compile_cmds = vim.tbl_deep_extend('keep', Config.compile_cmds or {}, {
   go = { cmd = 'go build ./...', efm = '%f:%l:%c: %m' },
 })
@@ -288,21 +291,21 @@ Config.test_cmds = vim.tbl_deep_extend('keep', Config.test_cmds or {}, {
   sbt = { cmd = 'sbt test', efm = '%f:%l: %m' },
 })
 
-local function run_make(spec)
-  if not spec then
-    vim.notify('No command for filetype ' .. vim.bo.filetype, vim.log.levels.WARN)
-    return
-  end
-  vim.bo.makeprg = spec.cmd
-  vim.bo.errorformat = spec.efm or '%f:%l:%c: %m'
-  vim.cmd.make()
-end
+local compilation = require('compilation')
+compilation.setup({
+  compile_cmds = Config.compile_cmds,
+  test_cmds = Config.test_cmds,
+})
 
-Config.compile = function() run_make(Config.compile_cmds[vim.bo.filetype]) end
-Config.test = function() run_make(Config.test_cmds[vim.bo.filetype]) end
+Config.compile = function() compilation.compile() end
+Config.test = function() compilation.test() end
+Config.recompile = function() compilation.recompile() end
 
-vim.keymap.set('n', '<Leader>mc', Config.compile, { desc = 'Compile (make)' })
-vim.keymap.set('n', '<Leader>mt', Config.test, { desc = 'Run tests (make)' })
+vim.keymap.set('n', '<Leader>mc', Config.compile, { desc = 'Compile (prompt, arbitrary command)' })
+vim.keymap.set('n', '<Leader>mt', Config.test, { desc = 'Run tests (prompt, arbitrary command)' })
+vim.keymap.set('n', '<Leader>mr', Config.recompile, { desc = 'Recompile last command' })
+vim.keymap.set('n', '<Leader>mk', function() compilation.kill() end, { desc = 'Kill compilation' })
+vim.keymap.set('n', '<Leader>mo', function() compilation.toggle() end, { desc = 'Toggle compilation buffer' })
 
 -- Run qfl on steroids =======================================================
 

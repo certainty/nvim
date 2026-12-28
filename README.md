@@ -32,6 +32,19 @@ kept high-contrast on both backgrounds.
 
 Force a fixed mode in `custom.lua`: `vim.o.background = 'light'` (or `'dark'`).
 
+## Neovide (GUI)
+
+`plugin/50_neovide.lua` configures the Neovide GUI frontend and is a no-op
+inside a terminal. It turns off every cursor animation (travel, typing lag,
+trail, particles), makes splits/windows appear instantly, and keeps scroll
+animation short (0.1s) so long jumps stay followable. Zoom with `<C-=>` /
+`<C-->` / `<C-0>`.
+
+The font, window frame, and other application settings are **not** here: they
+live in Neovide's own `~/.config/neovide/config.toml` (Maple Mono NF, size 14),
+which is managed by the `boxconfig` repository. Do not set `guifont` in this
+config: an explicitly set `guifont` overrides that file.
+
 ## Personalization
 
 Copy `custom.lua.example` to `custom.lua` (gitignored) and edit it. It is
@@ -59,7 +72,8 @@ sourced before the numbered `plugin/*.lua` files, so settings set there
 | `<Space>v` | Neogit |
 | `<Space>q` | Toggle quickfix (quicker) |
 | `<Space>la` / `<Space>lt` / `<Space>lv` | Alternative file / its test / in vsplit |
-| `<Space>mc` / `<Space>mt` | Compile / run tests (make) |
+| `<Space>mc` / `<Space>mt` / `<Space>mr` | Compile / test / recompile (arbitrary command prompt) |
+| `<Space>mk` / `<Space>mo` | Kill compilation / toggle compilation buffer |
 | `<Space>o` | Org prefix (agenda, capture, ...) |
 | `<Space>tt` / `<Space>tx` / `<Space>te` | Agenda / capture task / open tasks file |
 | `<Space>jj` / `<Space>jJ` / `<Space>je` / `<Space>jf` / `<Space>j/` | Jot note / scratch / notes dir / find note / ripgrep notes |
@@ -95,10 +109,23 @@ keywords, and capture templates in `custom.lua`.
 
 ## Compile and test
 
-`<Space>mc` and `<Space>mt` run the per-filetype build/test command through `:make`,
-which parses `errorformat` into the quickfix list (surfaced by quicker.nvim).
-Defaults cover Go, Ruby, and Scala; add more in `custom.lua` via
-`Config.compile_cmds` / `Config.test_cmds`.
+This is an Emacs compilation-mode-style command runner (`lua/compilation.lua`):
+
+- `<Space>mc` (`:Compile`) prompts for a shell command; press `<CR>` to use the
+  prefilled default or edit it to run any command. `:Compile <cmd>` runs a
+  command directly without prompting.
+- `<Space>mt` (`:Test`) does the same with test-command defaults.
+- `<Space>mr` (`:Recompile`, or `:Recompile!` to edit) repeats the last command.
+- `<Space>mk` kills the running job; `<Space>mo` toggles `*compilation*`.
+- In `*compilation*`: `q` closes, `r` recompiles, `k` kills, `<CR>` jumps to the
+  error under the cursor.
+
+Commands run asynchronously in the project directory. Output streams to
+`*compilation*`, and on exit it is parsed with `errorformat` into the quickfix
+list (surfaced by quicker.nvim; `<A-n>`/`<A-p>` navigate errors). The last
+command is remembered per directory, and command history is available while
+prompting (`<C-p>`/`<Up>`). Defaults cover Go, Ruby, and Scala; add more in
+`custom.lua` via `Config.compile_cmds` / `Config.test_cmds`.
 
 ## Language servers
 
