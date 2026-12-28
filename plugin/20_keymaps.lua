@@ -120,6 +120,14 @@ local toggle_visual_line_comments = function()
 end
 
 -- Oil explorer mappings.
+local project_root = function()
+  return vim.fs.root(0, { '.git', 'Makefile' }) or vim.fn.getcwd()
+end
+
+local open_oil_root = function()
+  require('oil').open(project_root())
+end
+
 local open_oil_parent = function()
   require('oil').open(current_directory())
 end
@@ -137,7 +145,7 @@ local org_action = function(method, ...)
   if ok then org[method](...) end
 end
 
-nmap_leader('e', '<Cmd>Oil<CR>', 'Oil project root')
+nmap_leader('e', open_oil_root, 'Oil project root')
 nmap_leader('.', '<Cmd>Oil %:p:h<CR>', 'Oil file directory')
 nmap('-', open_oil_parent, 'Oil parent directory')
 
