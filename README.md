@@ -65,7 +65,8 @@ sourced before the numbered `plugin/*.lua` files, so settings set there
 | `<Space>c` | Toggle line comment |
 | `<Space>a` / `<Space>r` / `<Space>h` / `<Space>k` | Code action / rename / references / hover |
 | `<Space>S` | Workspace symbols |
-| `<Space>p` / `<Space>P` / `<Space>y` / `<Space>Y` / `<Space>R` | Clipboard paste / yank / replace |
+| `<Space>x` | Clipboard prefix (`p`/`P` paste after/before, `y`/`Y` yank, `R` replace) |
+| `<Space>p` | Project prefix (`p` switch, `b` back, `a` add current, `m` manual add, `s` scan, `r` prune) |
 | `<Space>/` / `<Space>?` / `<Space>*` | Ripgrep in project / commands / grep word |
 | `<Space>\|` | Vertical split |
 | `<Space>w` | Window prefix |
@@ -129,6 +130,24 @@ list (surfaced by quicker.nvim; `<A-n>`/`<A-p>` navigate errors). The last
 command is remembered per directory, and command history is available while
 prompting (`<C-p>`/`<Up>`). Defaults cover Go, Ruby, and Scala; add more in
 `custom.lua` via `Config.compile_cmds` / `Config.test_cmds`.
+
+## Projects
+
+Project switching uses `cd-project.nvim` (`plugin/34_project.lua`), with the
+project database in `stdpath('state') .. '/cd-project.nvim.json'`. The picker
+uses `vim.ui.select`, so it is presented by MiniPick.
+
+- `<Space>pp` / `:CdProject` — select a project and change directory. The
+  current project is registered automatically on startup.
+- `<Space>pb` / `:CdProjectBack` — switch back to the previous project.
+- `<Space>pa` / `:CdProjectAdd` — add the current project.
+- `<Space>pm` / `:CdProjectManualAdd` — add a project by path.
+- `<Space>ps` / `:CdProjectScan` — scan the current directory for git repos.
+- `<Space>pr` / `:CdProjectPrune` — remove projects whose directories are gone.
+
+Clipboard actions live under `<Space>x` (`+Clipboard`): `<Space>xp`/`<Space>xP`
+paste after/before, `<Space>xy`/`<Space>xY` yank, and `<Space>xR` replaces the
+selection with the clipboard.
 
 ## Web links
 

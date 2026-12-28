@@ -13,6 +13,10 @@
       "src": "https://github.com/Saghen/blink.cmp",
       "version": "1.0.0 - 2.0.0"
     },
+    "cd-project.nvim": {
+      "rev": "5a84a828c1bf755b70b3bb9d338e350055558a7a",
+      "src": "https://github.com/LintaoAmons/cd-project.nvim"
+    },
     "conform.nvim": {
       "rev": "a4938f667f36de219b97becb363c6d2296150ef2",
       "src": "https://github.com/stevearc/conform.nvim"

@@ -34,6 +34,8 @@ Config.leader_group_clues = {
   { mode = 'n', keys = '<Leader>g', desc = '+Git' },
   { mode = 'n', keys = '<Leader>l', desc = '+Other' },
   { mode = 'n', keys = '<Leader>m', desc = '+Compile' },
+  { mode = 'n', keys = '<Leader>p', desc = '+Project' },
+  { mode = 'n', keys = '<Leader>x', desc = '+Clipboard' },
   { mode = 'n', keys = '<Leader>j', desc = '+Jot' },
   { mode = 'n', keys = '<Leader>o', desc = '+Org' },
   { mode = 'n', keys = '<Leader>t', desc = '+Tasks' },
@@ -172,11 +174,11 @@ nmap_leader('wJ', '<Cmd>wincmd J<CR>', 'Move window down')
 nmap_leader('wK', '<Cmd>wincmd K<CR>', 'Move window up')
 nmap_leader('wL', '<Cmd>wincmd L<CR>', 'Move window right')
 nmap_leader('c', toggle_current_line_comment, 'Toggle line comment')
-nmap_leader('p', '"+p', 'Paste after from clipboard')
-nmap_leader('P', '"+P', 'Paste before from clipboard')
-nmap_leader('y', '"+y', 'Yank to clipboard')
-nmap_leader('Y', '"+Y', 'Yank line to clipboard')
-nmap_leader('R', '"_d"+P', 'Replace with clipboard')
+nmap_leader('xp', '"+p', 'Paste after from clipboard')
+nmap_leader('xP', '"+P', 'Paste before from clipboard')
+nmap_leader('xy', '"+y', 'Yank to clipboard')
+nmap_leader('xY', '"+Y', 'Yank line to clipboard')
+nmap_leader('xR', '"_d"+P', 'Replace with clipboard')
 nmap_leader('/', '<Cmd>Pick grep_live<CR>', 'Ripgrep in project')
 nmap_leader('?', '<Cmd>Pick commands<CR>', 'Command picker')
 nmap_leader('*', '<Cmd>Pick grep pattern="<cword>"<CR>', 'Workspace grep current word')
@@ -193,7 +195,7 @@ nmap_leader('jf', function() MiniPick.builtin.files(nil, { source = { cwd = note
 nmap_leader('j/', function() MiniPick.builtin.grep_live(nil, { source = { cwd = notes_directory() } }) end, 'Ripgrep notes')
 
 xmap_leader('c', toggle_visual_line_comments, 'Toggle selection line comments')
-xmap_leader('p', '"+p', 'Paste after from clipboard')
-xmap_leader('P', '"+P', 'Paste before from clipboard')
-xmap_leader('y', '"+y', 'Yank to clipboard')
-xmap_leader('R', '"_d"+P', 'Replace with clipboard')
+xmap_leader('xp', '"+p', 'Paste after from clipboard')
+xmap_leader('xP', '"+P', 'Paste before from clipboard')
+xmap_leader('xy', '"+y', 'Yank to clipboard')
+xmap_leader('xR', '"_d"+P', 'Replace with clipboard')
