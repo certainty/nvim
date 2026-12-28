@@ -31,6 +31,7 @@ nmap('gw', function() MiniJump2d.start(MiniJump2d.builtin_opts.word_start) end, 
 
 -- Leader/LocalLeader groups shown by mini.clue.
 Config.leader_group_clues = {
+  { mode = 'n', keys = '<Leader>g', desc = '+Git' },
   { mode = 'n', keys = '<Leader>l', desc = '+Other' },
   { mode = 'n', keys = '<Leader>m', desc = '+Compile' },
   { mode = 'n', keys = '<Leader>j', desc = '+Jot' },
@@ -143,7 +144,7 @@ nmap('-', open_oil_parent, 'Oil parent directory')
 nmap_leader('f', '<Cmd>Pick files<CR>', 'Files at project root')
 nmap_leader('F', pick_current_directory_files, 'Files in current directory')
 nmap_leader('b', '<Cmd>Pick buffers<CR>', 'Buffers')
-nmap_leader('g', '<Cmd>Pick git_files scope="modified"<CR>', 'Changed files')
+nmap_leader('gc', '<Cmd>Pick git_files scope="modified"<CR>', 'Changed files')
 nmap_leader('J', '<Cmd>Pick list scope="jump"<CR>', 'Jumplist')
 nmap_leader('s', '<Cmd>AerialToggle<CR>', 'Toggle outline')
 nmap_leader('d', '<Cmd>Pick diagnostic scope="current"<CR>', 'Document diagnostics')

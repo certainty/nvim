@@ -172,7 +172,7 @@ later(function()
   add({ 'https://github.com/NeogitOrg/neogit' })
 
   require('neogit').setup()
-  vim.keymap.set('n', '<Leader>v', '<Cmd>Neogit<CR>', { desc = 'Open Neogit' })
+  vim.keymap.set('n', '<Leader>gg', '<Cmd>Neogit<CR>', { desc = 'Open Neogit' })
 end)
 
 -- Debugging ==================================================================

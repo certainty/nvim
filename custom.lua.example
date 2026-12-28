@@ -50,6 +50,26 @@ Config.org_agenda = {
 -- Config.compile_cmds = { ruby = { cmd = 'bundle exec rubocop', efm = '%f:%l:%c: %m' } }
 -- Config.test_cmds = { ruby = { cmd = 'bin/rails test', efm = '%f:%l: %m' } }
 
+-- PMD project metadata =======================================================
+-- Mirrors consult-pmd.el. The API key can be set here, via PMD_API_KEY, or
+-- through an auth-source entry for the base URL's host with login `pmd-api-key`
+-- (e.g. `machine project-metadata.nwse.io login pmd-api-key password <team-id>`
+-- in ~/.authinfo or ~/.authinfo.gpg).
+-- Config.pmd_enabled = true
+-- Config.pmd_base_url = 'https://project-metadata.nwse.io'
+-- Config.pmd_api_key = nil
+-- Config.pmd_auth_source_user = 'pmd-api-key'
+-- Config.pmd_cache_duration = 300
+-- Config.pmd_code_path = '~/code/xing'
+-- Config.pmd_code_temp_path = vim.fn.stdpath('cache') .. '/pmd'
+
+-- Web links ==================================================================
+-- Frequently used web bookmarks (port of links.el). Listed as
+-- { description, url } pairs, mirroring the Emacs `my/quick-links` alist.
+-- Config.quick_links = {
+--   { 'Project metadata', 'https://project-metadata.nwse.io' },
+-- }
+
 -- Theme ======================================================================
 -- By default the theme follows the OS color scheme (light -> Modus Operandi,
 -- dark -> Modus Vivendi). Uncomment to force a fixed mode instead:

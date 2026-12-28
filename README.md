@@ -59,7 +59,7 @@ sourced before the numbered `plugin/*.lua` files, so settings set there
 | --- | --- |
 | `<Space>f` / `<Space>F` | Files at root / current directory |
 | `<Space>e` / `<Space>.` / `-` | Oil root / file directory / parent directory |
-| `<Space>b` / `<Space>g` / `<Space>J` | Buffers / changed files / jumplist |
+| `<Space>b` / `<Space>gc` / `<Space>J` | Buffers / changed files / jumplist |
 | `<Space>s` | Toggle Aerial outline |
 | `<Space>d` / `<Space>D` | Document / workspace diagnostics |
 | `<Space>c` | Toggle line comment |
@@ -69,9 +69,12 @@ sourced before the numbered `plugin/*.lua` files, so settings set there
 | `<Space>/` / `<Space>?` / `<Space>*` | Ripgrep in project / commands / grep word |
 | `<Space>\|` | Vertical split |
 | `<Space>w` | Window prefix |
-| `<Space>v` | Neogit |
+| `<Space>gg` | Neogit |
 | `<Space>q` | Toggle quickfix (quicker) |
 | `<Space>la` / `<Space>lt` / `<Space>lv` | Alternative file / its test / in vsplit |
+| `<Space>ll` | Web bookmarks |
+| `<Space>gr` / `<Space>gp` / `<Space>gP` / `<Space>gi` | Git: open repo / branch PR / project PRs / PR status |
+| `<Space>,` | PMD prefix (`<Space>,,` projects, `t` teams, `p` people, `s` service groups, `a` AMQP, `c` cache clear) |
 | `<Space>mc` / `<Space>mt` / `<Space>mr` | Compile / test / recompile (arbitrary command prompt) |
 | `<Space>mk` / `<Space>mo` | Kill compilation / toggle compilation buffer |
 | `<Space>o` | Org prefix (agenda, capture, ...) |
@@ -126,6 +129,50 @@ list (surfaced by quicker.nvim; `<A-n>`/`<A-p>` navigate errors). The last
 command is remembered per directory, and command history is available while
 prompting (`<C-p>`/`<Up>`). Defaults cover Go, Ruby, and Scala; add more in
 `custom.lua` via `Config.compile_cmds` / `Config.test_cmds`.
+
+## Web links
+
+Port of `links.el` (`lua/links.lua`):
+
+Git-related actions live under the `<Space>g` (`+Git`) prefix:
+
+- `<Space>ll` / `:LinksBookmarks` — select and open a configured web bookmark
+  (`Config.quick_links`), with a URL preview.
+- `<Space>gc` — changed files (`git_files scope="modified"`).
+- `<Space>gg` — Neogit.
+- `<Space>gr` / `:LinksProjectRepository` — open the project's `origin` remote
+  in the browser.
+- `<Space>gP` / `:LinksProjectPullRequests` — select an open GitHub PR (with a
+  preview showing branch and URL) and open it.
+- `<Space>gp` / `:LinksCurrentBranchPullRequest` — open the current branch PR,
+  or fall back to `gh pr create --web`.
+- `<Space>gi` / `:LinksCurrentBranchPullRequestInfo` — show `*Current PR*` with
+  state, review, CI check summary, and individual checks.
+
+Candidates are selected through MiniPick. Configure bookmarks in `custom.lua`
+as `Config.quick_links = { { 'Description', 'https://...' }, ... }`.
+
+## PMD project metadata
+
+Port of `consult-pmd.el` (`lua/consult_pmd.lua`), selected through MiniPick with
+detail previews while browsing candidates:
+
+- `<Space>,,` / `:PMDProjects` — projects (annotated with team, service type,
+  org unit, lifecycle, head, contacts, and tags).
+- `<Space>,t` / `:PMDTeams` — teams.
+- `<Space>,p` / `:PMDPeople` — people.
+- `<Space>,s` / `:PMDServiceGroups` — service groups.
+- `<Space>,a` / `:PMDAMQPCatalog` — AMQP namespaces from the JSON catalog.
+- `<Space>,c` / `:PMDCacheClear` — clear the entity and catalog caches.
+
+`.PMD...!` commands force a cache refresh. Selecting an entity opens a
+read-only detail buffer with grouped properties and action bindings (open/copy
+repository URLs, open Teams/Confluence/docs, clone, search/browse GitHub, copy
+emails, and so on). Set `Config.pmd_base_url` (defaults to
+`https://project-metadata.nwse.io`) and provide the API key via
+`Config.pmd_api_key`, `PMD_API_KEY`, or an auth-source entry (`~/.authinfo`,
+`~/.authinfo.gpg`, `~/.netrc`, or pass) for the base URL host with login
+`pmd-api-key`. Entity data is cached for `Config.pmd_cache_duration` seconds.
 
 ## Language servers
 
