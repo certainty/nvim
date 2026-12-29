@@ -148,6 +148,7 @@ later(function()
 
   local notes = Config.org_default_notes_file or '~/org/inbox.org'
   local localleader = vim.g.maplocalleader or ','
+  local denote = require('denote')
   org.setup({
     org_directory = Config.org_directory or '~/org',
     agenda_files = Config.org_agenda_files or { '~/org/**/*.org' },
@@ -189,7 +190,11 @@ later(function()
         imenu = localleader .. 'G',
       },
     },
+    links = vim.tbl_deep_extend('force', Config.org_links or {}, {
+      types = { denote = denote.org_link_type() },
+    }),
   })
+  denote.setup()
 
   -- Open the agenda in a narrow right-side split (20% of the screen width).
   vim.api.nvim_create_autocmd('User', {

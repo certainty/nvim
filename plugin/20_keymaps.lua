@@ -273,6 +273,10 @@ nmap_leader('pR', revert_project_buffers, 'Revert project buffers')
 -- Notes prefix (Emacs `my/notes-prefix-map`) ---------------------------------
 
 nmap_leader('n.', function() org_action('action', 'store_link') end, 'Store org link')
+nmap_leader('nn', function() require('denote').new_note() end, 'New Denote note')
+nmap_leader('nl', function() require('denote').insert_link() end, 'Insert Denote link')
+nmap_leader('nr', function() require('denote').rename_current() end, 'Rename Denote note')
+nmap_leader('nb', function() require('denote').backlinks() end, 'Show Denote backlinks')
 nmap_leader('nj', note_capture, 'Capture note')
 nmap_leader('nJ', function() vim.cmd.edit(vim.fn.fnameescape(jots_file())) end, 'Open notes inbox')
 nmap_leader('ne', function() require('oil').open(notes_directory()) end, 'Notes directory')

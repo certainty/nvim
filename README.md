@@ -64,7 +64,7 @@ The leader prefix structure follows the Emacs `my/leader-map`:
 | `<Space>b` / `<Space>B` | Project buffers / all buffers |
 | `<Space>/` / `<Space>?` | Ripgrep project / command picker (extra) |
 | `<Space>c` / `<Space>C` | Compile / test prompt (`C` is an extra; tests are language-specific in Emacs) |
-| `<Space>n` | Notes prefix (`nj` capture, `nJ` inbox, `ne` dir, `nf` find, `n/` grep, `n.` store link) |
+| `<Space>n` | Notes prefix (`nn` new Denote note, `nl` insert link, `nb` backlinks, `nr` rename, `nj` capture, `nJ` inbox, `ne` dir, `nf` find, `n/` grep, `n.` store link) |
 | `<Space>X` | Capture note |
 | `<Space>o` | Open prefix (`o.` file at point, `ot` terminal, `ol` bookmarks, `oo` recent files, `of` current-dir files extra) |
 | `<Space>p` | Project prefix (`p` switch, `b` back, `a` add, `m` manual, `s` scan, `x` prune, `d` Oil root, `c` compile, `t` test, `r` recompile, `k` kill, `o` output, `R` revert) |
@@ -102,9 +102,10 @@ available keys after `<Space>`, `s`, `a`, `i`, and other triggers.
   into `<Space>t` (tasks). Its global `C-c a`/`C-c c`/`C-c l` shortcuts are
   disabled so `C-c l` remains the local-leader alias.
 - The Emacs `m` (mise) prefix is intentionally omitted, per request.
-- Emacs notes include Denote (`n n`) and project-note capture/open/select
-  (`p j`, `p J`, `p C-j`); Denote and project notes are not ported, so those
-  keys are unbound. `<Space>np` remains an alias to the project prefix.
+- Emacs notes include project-note capture/open/select (`p j`, `p J`,
+  `p C-j`); project notes are not ported. `<Space>np` remains an alias to the
+  project prefix. Denote-style notes are supported natively (see **Denote
+  notes** below).
 - Emacs editing-prefix features without a direct Neovim equivalent are not
   bound: subword motion (`x f`/`x b`), `embrace` (`x e`), change-inner/outer
   (`x i`/`x o`), iedit (`x m m`/`x m d`), substitute-in-defun/buffer
@@ -167,6 +168,46 @@ shortcuts mirror the Emacs leader: `<Space>nj` / `<Space>X` capture note,
 `<Space>n/` ripgrep notes, `<Space>n.` store link. Set `org_directory`,
 `agenda_files`, `default_notes_file`, TODO keywords, and capture templates in
 `custom.lua`.
+
+## Denote notes
+
+`lua/denote.lua` implements the Denote file-naming scheme without another
+plugin:
+
+`YYYYMMDDTHHMMSS--title__keyword1_keyword2.org`
+
+Notes live in `Config.denote_directory` (defaults to `Config.notes_directory`).
+- `<Space>nn` (`:DenoteNew`) prompts for title/keywords in the notes directory
+  and creates a note with Org front matter (`#+title`, `#+date`,
+  `#+filetags`, `#+identifier`, plus `#+signature` when a signature is
+  present). Keywords complete with Tab from keywords inferred from existing
+  notes plus `Config.denote_known_keywords` (defaults to Denote's
+  `emacs/philosophy/politics/economics`); set `Config.denote_infer_keywords =
+  false` to use only the known list.
+- `<Space>nl` (`:DenoteLink`) picks a note with MiniPick and inserts
+  `[[denote:ID][Title]]` at the cursor.
+- `<Space>nr` (`:DenoteRename`) renames the current note while preserving its
+  identifier, so existing links stay valid.
+- `<Space>nb` (`:DenoteBacklinks`) opens a MiniPick list of every note linking
+  to the current note's identifier; preview shows surrounding lines, and
+  selecting an entry jumps to the linking line.
+- `org.nvim` has a custom `denote:` link type: `<CR>`/`gx` follows it by
+  identifier (including `denote:ID::*Heading` context links), and `,li`
+  (`org-insert-link`) completes note identifiers via MiniPick.
+- Storing a link from a Denote note (`<Space>n.` / `,ls` / `org-store-link`)
+  stores `denote:ID` plus the note description (signature and title), matching
+  Emacs Denote's `org-store-link` integration. Set
+  `Config.denote_org_store_link_to_heading = 'context'` (or `'id'`) to include
+  the current Org heading in stored links; default is file-level links like
+  Emacs.
+- Note discovery and identifier resolution are recursive under the notes
+  directory, so notes in subdirectories work too.
+- `<Space>nf` and `<Space>n/` continue to find/grep files in the notes
+  directory.
+
+`cvigilv/denote.nvim` is also available and has rename/backlinks support, but
+its org integration targets `nvim-orgmode` and sets `ft=org.denote`, which
+prevents `org.nvim` from attaching; it also expects Telescope for link search.
 
 ## Compile and test
 
