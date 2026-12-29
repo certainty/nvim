@@ -83,7 +83,8 @@ The leader prefix structure follows the Emacs `my/leader-map`:
 | `<,>d` | Debug prefix |
 | `<,>x` / `<,>n` / `<,>f` / `<,>F` / `<,>h` / `<,>R` / `<,>S` | LSP (LSP buffers only): code action / rename / format / format selection / hover / references / workspace symbols |
 | `<,>e` / `<,>r` | Filetype-local send / REPL prefixes (Ruby, Scala, Common Lisp) |
-| `<,>a` / `<,>t` | Ruby/Scala alternate file; current test file/target (RSpec/Minitest or sbt) |
+| `<,>a` / `<,>t` | Ruby/Scala/Go alternate file; current test file/target/package (RSpec/Minitest, sbt, Go) |
+| `<,>b` / `<,>T` / `<,>r` | Go (Go buffers only): build package / test under cursor / run main package |
 
 See **Leader map deviations** below for the places where Neovim cannot or does
 not match the Emacs prefixes exactly.
@@ -242,7 +243,12 @@ Commands run asynchronously in the project directory. Output streams to
 list (surfaced by quicker.nvim; `<A-n>`/`<A-p>` navigate errors). The last
 command is remembered per directory, and command history is available while
 prompting (`<C-p>`/`<Up>`). Defaults cover Go, Ruby, and Scala; add more in
-`custom.lua` via `Config.compile_cmds` / `Config.test_cmds`.
+`custom.lua` via `Config.compile_cmds` / `Config.test_cmds`. In Go buffers the
+local leader adds `<,>b` (build current package), `<,>t` (run package tests),
+`<,>T` (run the test/benchmark/example under the cursor), `<,>r` (run the
+current main package), and `<,>a` (alternate source/test file). `go build`
+for `<,>b` uses `-o /dev/null` so it checks compilation without leaving a
+binary in the tree.
 
 ## Projects
 
@@ -388,8 +394,9 @@ buffer-local and live under the local leader (`,`):
 | `<,>ee` / `<,>eb` / `<,>es` | Send definition / enclosing block / last statement |
 | `<,>el` / `<,>ef` / `<,>ep` / `<,>em` / `<,>eu` | Send line / buffer / paragraph / motion / until cursor |
 | `<,>er` (visual) | Send selection |
-| `<,>a` | Alternate source/test file (Ruby, Scala) |
-| `<,>t` | Run current Ruby test file (RSpec or Minitest) / Scala test target (`sbt "testOnly ..."`) |
+| `<,>a` | Alternate source/test file (Ruby, Scala, Go) |
+| `<,>t` | Run current Ruby test file (RSpec or Minitest) / Scala test target (`sbt "testOnly ..."`) / Go package tests |
+| `<,>b` / `<,>T` / `<,>r` | Go: build package / test under cursor / run main package |
 
 Markdown buffers also get `<,>mR` (buffer render toggle) and `<,>mr` (global
 render toggle) locally.
@@ -404,7 +411,10 @@ uses `bin/rails test <file>` in Rails projects and `bundle exec ruby -Itest
 `RSpec.` vs `test/`, `test_helper`, `Minitest::`/`ActiveSupport::TestCase`),
 then `Gemfile`/`Gemfile.lock` and project layout. Scala uses `sbt console` in
 sbt projects and otherwise falls back to `scala`, `scala-cli repl`, or `sbt
-console`.
+console`. Go commands run from the nearest `go.mod` module root and target the
+package containing the current buffer (`go build -o /dev/null ./pkg`,
+`go test ./pkg`, `go test -run '^TestName$' ./pkg`, `go run ./cmd/...` for
+`package main`; relative package paths are quoted when needed).
 
 `swank.nvim` provides Common Lisp REPL, evaluation, SLDB debugging, inspector,
 macroexpansion, cross-reference, tracing, and profiling support on SBCL
