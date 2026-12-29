@@ -195,25 +195,8 @@ local find_file_at_point = function()
   vim.cmd.edit(vim.fn.fnameescape(target))
 end
 
-local terminal_state = { buf = nil, win = nil }
 local toggle_terminal = function()
-  if terminal_state.win and vim.api.nvim_win_is_valid(terminal_state.win) then
-    vim.api.nvim_win_hide(terminal_state.win)
-    terminal_state.win = nil
-    return
-  end
-
-  vim.cmd('botright split')
-  local win = vim.api.nvim_get_current_win()
-  if terminal_state.buf and vim.api.nvim_buf_is_valid(terminal_state.buf) then
-    vim.api.nvim_win_set_buf(win, terminal_state.buf)
-  else
-    vim.cmd.terminal()
-    terminal_state.buf = vim.api.nvim_get_current_buf()
-    vim.bo[terminal_state.buf].bufhidden = 'hide'
-  end
-  vim.api.nvim_win_set_height(win, math.max(5, math.floor(vim.o.lines * 0.3)))
-  terminal_state.win = win
+  require('project_terminal').toggle(project_root())
 end
 
 local pick_project_buffers = function()
@@ -322,7 +305,7 @@ nmap_leader('X', note_capture, 'Capture note')
 -- Open prefix (Emacs `my/open-prefix-map`) -----------------------------------
 
 nmap_leader('o.', find_file_at_point, 'Find file at point')
-nmap_leader('ot', toggle_terminal, 'Toggle terminal')
+nmap_leader('ot', toggle_terminal, 'Toggle project terminal')
 nmap_leader('oo', function() require('mini.extra').pickers.oldfiles() end, 'Recent files')
 nmap_leader('of', pick_current_directory_files, 'Files in current directory')
 

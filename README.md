@@ -66,7 +66,7 @@ The leader prefix structure follows the Emacs `my/leader-map`:
 | `<Space>c` / `<Space>C` | Compile / test prompt (`C` is an extra; tests are language-specific in Emacs) |
 | `<Space>n` | Notes prefix (`nn` new Denote note, `nl` insert link, `nb` backlinks, `nr` rename, `nj` capture, `nJ` inbox, `ne` dir, `nf` find, `n/` grep, `n.` store link) |
 | `<Space>X` | Capture note |
-| `<Space>o` | Open prefix (`o.` file at point, `ot` terminal, `ol` bookmarks, `oo` recent files, `of` current-dir files extra) |
+| `<Space>o` | Open prefix (`o.` file at point, `ot` project terminal toggle, `ol` bookmarks, `oo` recent files, `of` current-dir files extra) |
 | `<Space>p` | Project prefix (`p` switch, `b` back, `a` add, `m` manual, `s` scan, `x` prune, `d` Oil root, `c` compile, `t` test, `r` recompile, `k` kill, `o` output, `R` revert) |
 | `<Space>x` | Editing prefix (`c` comment, `p`/`P`/`y`/`Y`/`R` clipboard extras, `<`/`>` shift, `=` indent) |
 | `<Space>s` | Search prefix (`/` ripgrep, `g` git grep, `i` document symbols, `I` workspace symbols, `m` Aerial outline, `*` grep word) |
@@ -135,9 +135,11 @@ next/previous sibling.
   `<Space>p k`, and `<Space>p o` are Neovim extras. Emacs RSpec/Minitest and
   Scala test helpers live outside the leader; in Neovim Scala's `<,>t` is
   ported, and `<Space>C`/`<Space>p t` prompt with the per-filetype test command.
-- `<Space>q`, `<Space>?`, `<Space>-`, `<Space>gc`, `<Space>o f`, and the
-  terminal toggle (`<Space>o t`, simple split terminal rather than vterm) are
-  small Neovim extras.
+- `<Space>q`, `<Space>?`, `<Space>-`, `<Space>gc`, and `<Space>o f` are small
+  Neovim extras. `<Space>o t` mirrors Emacs `vterm-toggle` using Neovim's
+  built-in terminal: it opens the current project's terminal in a 33% right
+  side split (with the shell starting in the project root) and toggles it
+  hidden/visible without killing the job. Each project keeps its own terminal.
 - LSP keeps standard buffer-local Vim keys (`gd`, `gD`, `gT`, `gi`, `gr`, `K`,
   `gK`) alongside the Emacs-style localleader actions (`x`, `n`, `f`, `F`, `h`)
   and adds `<,>R` references and `<,>S` workspace symbols.
@@ -264,6 +266,8 @@ uses `vim.ui.select`, so it is presented by MiniPick.
 - `<Space>ps` / `:CdProjectScan` — scan the current directory for git repos.
 - `<Space>px` / `:CdProjectPrune` — remove projects whose directories are gone.
 - `<Space>pd` — project root in Oil (matches Emacs `project-dired`).
+- `<Space>ot` — toggle the project terminal in a right-side split, starting in
+  the project root (matches Emacs `vterm-toggle` project scope).
 - `<Space>pR` — reload changed project buffers (`:checktime`).
 - `<Space>p c` / `<Space>p t` / `<Space>p r` / `<Space>p k` / `<Space>p o` —
   compile / test / recompile / kill / toggle compilation (see above).
