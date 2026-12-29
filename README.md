@@ -41,7 +41,7 @@ animation short (0.1s) so long jumps stay followable. Zoom with `<C-=>` /
 `<C-->` / `<C-0>`.
 
 The font, window frame, and other application settings are **not** here: they
-live in Neovide's own `~/.config/neovide/config.toml` (Maple Mono NF, size 14),
+live in Neovide's own `~/.config/neovide/config.toml` (Maple Mono NF, size 11),
 which is managed by the `boxconfig` repository. Do not set `guifont` in this
 config: an explicitly set `guifont` overrides that file.
 
@@ -69,7 +69,7 @@ The leader prefix structure follows the Emacs `my/leader-map`:
 | `<Space>o` | Open prefix (`o.` file at point, `ot` terminal, `ol` bookmarks, `oo` recent files, `of` current-dir files extra) |
 | `<Space>p` | Project prefix (`p` switch, `b` back, `a` add, `m` manual, `s` scan, `x` prune, `d` Oil root, `c` compile, `t` test, `r` recompile, `k` kill, `o` output, `R` revert) |
 | `<Space>x` | Editing prefix (`c` comment, `p`/`P`/`y`/`Y`/`R` clipboard extras, `<`/`>` shift, `=` indent) |
-| `<Space>s` | Search prefix (`/` ripgrep, `g` git grep, `i` outline, `I` workspace symbols, `*` grep word) |
+| `<Space>s` | Search prefix (`/` ripgrep, `g` git grep, `i` document symbols, `I` workspace symbols, `m` Aerial outline, `*` grep word) |
 | `<Space>g` | Git prefix (`gg`/`gs` Neogit, `c` changed files extra, `r`/`p`/`P`/`i` repo/PR links) |
 | `<Space>t` | Tasks/org prefix (`tt` overview, `ta` agenda, `tT` dispatcher, `tc`/`tx` capture, `tg` goto heading, `tl` store link, `te` tasks file, `tk g/o/q` clocks) |
 | `<Space>d` | Diagnostics prefix (`dn`/`dp` next/prev, `dl` project list, `df` document list) |
@@ -140,8 +140,9 @@ next/previous sibling.
 - LSP keeps standard buffer-local Vim keys (`gd`, `gD`, `gT`, `gi`, `gr`, `K`,
   `gK`) alongside the Emacs-style localleader actions (`x`, `n`, `f`, `F`, `h`)
   and adds `<,>R` references and `<,>S` workspace symbols.
-- `<Space>s i` toggles Aerial (closest to `consult-imenu`); `<Space>s I` uses
-  the LSP workspace-symbol picker (closest to `consult-imenu-multi`).
+- `<Space>s i` uses the LSP document-symbol picker (`consult-imenu`);
+  `<Space>s I` uses the LSP workspace-symbol picker (`consult-imenu-multi`);
+  `<Space>s m` toggles the Aerial outline panel.
 - `<Space>s *` / `<Space>s g` use MiniPick ripgrep/git-grep; `<Space>o o` uses
   MiniPick `oldfiles` for recent files; `<Space>o .` uses `gf`-style file under
   cursor plus `vim.ui.open` for URLs.

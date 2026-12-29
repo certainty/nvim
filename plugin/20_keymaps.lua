@@ -258,6 +258,13 @@ local workspace_symbols = function()
   if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
 end
 
+local document_symbols = function()
+  local ok, err = pcall(function()
+    require('mini.extra').pickers.lsp({ scope = 'document_symbol' })
+  end)
+  if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
+end
+
 -- Org helpers (org.nvim). Paths come from custom.lua.
 local org_path = function(path) return vim.fn.expand(path) end
 local notes_directory = function() return org_path(Config.notes_directory or Config.org_directory or '~/org') end
@@ -325,8 +332,9 @@ nmap_leader('s/', '<Cmd>Pick grep_live<CR>', 'Ripgrep in project')
 nmap_leader('sg', function()
   require('mini.pick').builtin.grep_live({ tool = 'git' })
 end, 'Git grep')
-nmap_leader('si', '<Cmd>AerialToggle<CR>', 'Toggle outline (imenu)')
+nmap_leader('si', document_symbols, 'Document symbols (imenu)')
 nmap_leader('sI', workspace_symbols, 'Workspace symbols (imenu multi)')
+nmap_leader('sm', '<Cmd>AerialToggle<CR>', 'Toggle outline (Aerial)')
 nmap_leader('s*', '<Cmd>Pick grep pattern="<cword>"<CR>', 'Grep symbol in project')
 
 -- Editing prefix (Emacs `my/editing-prefix-map` + clipboard extras) ---------
