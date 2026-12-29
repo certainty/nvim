@@ -496,6 +496,7 @@ now_if_args(function()
     'html',
     'ini',
     'json',
+    'lillith',
     'odin',
     'ruby',
     'scala',

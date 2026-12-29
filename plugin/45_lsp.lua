@@ -15,7 +15,7 @@ end
 
 now_if_args(function()
   vim.filetype.add({
-    extension = { gotmpl = 'gotmpl', helm = 'helm', odin = 'odin' },
+    extension = { gotmpl = 'gotmpl', helm = 'helm', lisc = 'lillith', liss = 'lillith', odin = 'odin' },
     pattern = {
       ['.*/templates/.*'] = function(path) return Config.lsp_filetype(path) end,
       ['.*%.yaml%.gotmpl'] = function(path) return Config.lsp_filetype(path) end,

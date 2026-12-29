@@ -8,11 +8,24 @@ Config.now(function()
 
   local state_dir = vim.fn.stdpath('state')
   vim.fn.mkdir(state_dir, 'p')
+
+  local hooks = {}
+  if Config.mise_sync ~= false then
+    local mise = require('mise')
+    mise.setup()
+    hooks = {
+      {
+        callback = function(dir) mise.sync(dir) end,
+        trigger_point = 'BEFORE_CD',
+      },
+    }
+  end
+
   cd_project.setup({
     projects_config_filepath = vim.fs.normalize(state_dir .. '/cd-project.nvim.json'),
     projects_picker = 'vim-ui', -- rendered by MiniPick via vim.ui.select override
     auto_register_project = true,
-    hooks = {},
+    hooks = hooks,
   })
 end)
 

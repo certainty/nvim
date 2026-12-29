@@ -1,0 +1,1 @@
+../../../cl-ruby/tree-sitter/queries/highlights.scm

@@ -265,6 +265,17 @@ Clipboard actions are extras under `<Space>x` (`+Clipboard`): `<Space>xp`/
 `<Space>xP` paste after/before, `<Space>xy`/`<Space>xY` yank, and `<Space>xR`
 replaces the selection with the clipboard.
 
+## Mise
+
+When switching projects (`:CdProject`) or changing directory, `lua/mise.lua`
+runs `mise hook-env` for the new directory and applies exported/unset variables
+to `vim.env`. This keeps project toolchains available without relying on the
+shell prompt hook. Errors, missing `mise`, untrusted/broken configs, and
+timeouts are ignored quietly (on failure the existing environment is left
+untouched; untrusted project configs are skipped by mise without breaking the
+sync). Set `Config.mise_sync = false` to disable it, or `Config.mise_debug =
+true` to log synchronization issues at debug level.
+
 ## Web links
 
 Port of `links.el` (`lua/links.lua`):
@@ -339,6 +350,24 @@ local leader: `<,>x` code action, `<,>n` rename, `<,>f` format buffer,
 also only installed in LSP buffers; there are no global leader LSP bindings.
 (If an LSP is later attached to Lisp alongside swank, `<,>x`/`<,>f` will shadow
 swank's `<,>x*`/`<,>f*` prefixes; Common Lisp currently uses swank only.)
+
+## Lillith
+
+`.lisc` and `.liss` files are detected as filetype `lillith` and use the
+tree-sitter grammar from `~/Code/cl-ruby/tree-sitter`.
+
+- Parser library: built from the grammar and installed at
+  `~/.local/share/nvim/site/parser/lillith.so` with:
+  ```sh
+  cd ~/Code/cl-ruby
+  sh scripts/tree-sitter-lib.sh
+  cp build/lib/lillith.so ~/.local/share/nvim/site/parser/lillith.so
+  ```
+- Queries: `queries/lillith/highlights.scm` and `injections.scm` in this
+  config are symlinked to the project's `tree-sitter/queries/`, so `@cl(...)`
+  escapes get Common Lisp injection highlighting from the `commonlisp` parser.
+
+Rebuild/copy the parser again if the grammar changes.
 
 ## Debugging
 
