@@ -2,6 +2,7 @@
 --
 -- All mappings are buffer-local and live under the local leader (`,`):
 --   <LocalLeader>a   alternate source/test file
+--   <LocalLeader>t   run current test file (RSpec or Minitest)
 --   <LocalLeader>r*  REPL lifecycle
 --   <LocalLeader>e*  send code to the REPL
 
@@ -15,6 +16,7 @@ end
 -- Language helpers -----------------------------------------------------------
 
 map('n', 'a', function() vim.cmd('Other') end, 'Alternate file')
+map('n', 't', function() require('ruby_test').test_current() end, 'Run current test file')
 
 -- REPL lifecycle -------------------------------------------------------------
 

@@ -67,8 +67,9 @@ now(function()
   -- Not needed for 'mini.nvim' or MiniMax, but might be useful for others.
   MiniIcons.mock_nvim_web_devicons()
 
-  -- Add LSP kind icons. Useful for 'mini.completion'.
-  later(MiniIcons.tweak_lsp_kind)
+  -- Do not mutate vim.lsp.protocol.SymbolKind with MiniIcons.tweak_lsp_kind():
+  -- Aerial matches SymbolKind names against its `filter_kind` list and breaks
+  -- when they are decorated with icon glyphs. Blink.cmp has its own kind map.
 end)
 
 -- Notifications provider. Shows all kinds of notifications in the upper right

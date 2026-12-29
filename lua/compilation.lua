@@ -357,7 +357,7 @@ local function prompt(kind)
   end)
 end
 
-local function run_direct(kind, args)
+local function run_direct(kind, args, cwd)
   args = vim.trim(args or '')
   if args == '' then
     prompt(kind)
@@ -365,15 +365,15 @@ local function run_direct(kind, args)
   end
   local spec = spec_for(kind, vim.bo.filetype)
   local efm = (spec and spec.efm) or vim.o.errorformat
-  start(kind, args, vim.fn.getcwd(), efm)
+  start(kind, args, cwd or vim.fn.getcwd(), efm)
 end
 
-function M.compile(args)
-  run_direct('compile', args)
+function M.compile(args, cwd)
+  run_direct('compile', args, cwd)
 end
 
-function M.test(args)
-  run_direct('test', args)
+function M.test(args, cwd)
+  run_direct('test', args, cwd)
 end
 
 function M.recompile(edit)

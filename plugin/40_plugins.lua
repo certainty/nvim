@@ -376,7 +376,7 @@ Config.compile_cmds = vim.tbl_deep_extend('keep', Config.compile_cmds or {}, {
 
 Config.test_cmds = vim.tbl_deep_extend('keep', Config.test_cmds or {}, {
   go = { cmd = 'go test ./...', efm = '%f:%l:%c: %m' },
-  ruby = { cmd = 'bundle exec rspec', efm = '%f:%l: %m' },
+  ruby = { cmd = 'bundle exec rspec', efm = '%f:%l: %m,%*[^[] [%f:%l]: %m' },
   scala = { cmd = 'sbt test', efm = '%f:%l: %m' },
   sbt = { cmd = 'sbt test', efm = '%f:%l: %m' },
 })

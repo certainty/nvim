@@ -83,7 +83,7 @@ The leader prefix structure follows the Emacs `my/leader-map`:
 | `<,>d` | Debug prefix |
 | `<,>x` / `<,>n` / `<,>f` / `<,>F` / `<,>h` / `<,>R` / `<,>S` | LSP (LSP buffers only): code action / rename / format / format selection / hover / references / workspace symbols |
 | `<,>e` / `<,>r` | Filetype-local send / REPL prefixes (Ruby, Scala, Common Lisp) |
-| `<,>a` / `<,>t` | Ruby/Scala alternate file; Scala current test target |
+| `<,>a` / `<,>t` | Ruby/Scala alternate file; current test file/target (RSpec/Minitest or sbt) |
 
 See **Leader map deviations** below for the places where Neovim cannot or does
 not match the Emacs prefixes exactly.
@@ -389,7 +389,7 @@ buffer-local and live under the local leader (`,`):
 | `<,>el` / `<,>ef` / `<,>ep` / `<,>em` / `<,>eu` | Send line / buffer / paragraph / motion / until cursor |
 | `<,>er` (visual) | Send selection |
 | `<,>a` | Alternate source/test file (Ruby, Scala) |
-| `<,>t` | Run current Scala test target (`sbt "testOnly ..."`) |
+| `<,>t` | Run current Ruby test file (RSpec or Minitest) / Scala test target (`sbt "testOnly ..."`) |
 
 Markdown buffers also get `<,>mR` (buffer render toggle) and `<,>mr` (global
 render toggle) locally.
@@ -397,8 +397,14 @@ render toggle) locally.
 The Ruby console is auto-detected per project (Rails `bin/rails console`,
 Hanami, `bin/console`, gemspec/bundler/pry, or plain `irb`), and the REPL opens
 in a 33% right split. Ruby sending uses bracketed paste so multi-line forms
-execute as one unit. Scala uses `sbt console` in sbt projects and otherwise
-falls back to `scala`, `scala-cli repl`, or `sbt console`.
+execute as one unit. `<,>t` in a Ruby test file runs only that file: RSpec uses
+`bundle exec rspec <file>` (or `rspec <file>` without Bundler), while Minitest
+uses `bin/rails test <file>` in Rails projects and `bundle exec ruby -Itest
+<file>` otherwise. Detection checks file contents/path (`spec/`, `spec_helper`,
+`RSpec.` vs `test/`, `test_helper`, `Minitest::`/`ActiveSupport::TestCase`),
+then `Gemfile`/`Gemfile.lock` and project layout. Scala uses `sbt console` in
+sbt projects and otherwise falls back to `scala`, `scala-cli repl`, or `sbt
+console`.
 
 `swank.nvim` provides Common Lisp REPL, evaluation, SLDB debugging, inspector,
 macroexpansion, cross-reference, tracing, and profiling support on SBCL
