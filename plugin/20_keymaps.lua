@@ -25,6 +25,10 @@ end
 nmap('[p', '<Cmd>exe "iput! " . v:register<CR>', 'Paste Above')
 nmap(']p', '<Cmd>exe "iput "  . v:register<CR>', 'Paste Below')
 
+-- Leave terminal mode with <C-Esc> (default is <C-\><C-n>).
+-- <Esc> itself stays available to programs running in the terminal.
+vim.keymap.set('t', '<C-Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
+
 nmap('gw', function() MiniJump2d.start(MiniJump2d.builtin_opts.word_start) end, 'Jump to word')
 
 -- Many general mappings are created by 'mini.basics'. See 'plugin/30_mini.lua'

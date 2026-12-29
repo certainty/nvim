@@ -88,6 +88,12 @@ The leader prefix structure follows the Emacs `my/leader-map`:
 See **Leader map deviations** below for the places where Neovim cannot or does
 not match the Emacs prefixes exactly.
 
+In terminal/REPL buffers, `<C-Esc>` exits terminal mode to Normal mode (mapped
+to `<C-\><C-n>`); `<Esc>` stays available to programs running in the terminal,
+and `<C-\><C-o>` runs one Normal-mode command before returning to Terminal mode.
+In terminal emulators that don't distinguish Ctrl+Esc from Esc, use the built-in
+`<C-\><C-n>`.
+
 Surrounding uses mini.surround's standard `s` grammar (`saiw)`, `sdf`, `srb[`,
 `shf`). Textobjects use mini.ai: `diF`, `caC`, `vib`. mini.clue lists the
 available keys after `<Space>`, `s`, `a`, `i`, and other triggers.
