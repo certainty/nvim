@@ -98,6 +98,13 @@ Surrounding uses mini.surround's standard `s` grammar (`saiw)`, `sdf`, `srb[`,
 `shf`). Textobjects use mini.ai: `diF`, `caC`, `vib`. mini.clue lists the
 available keys after `<Space>`, `s`, `a`, `i`, and other triggers.
 
+In Visual mode, `v` expands the selection to the next outer tree-sitter node
+and `V` shrinks to the inner/child node (expand-region style; falls back to
+LSP selection ranges). Repeat `v`/`V` to grow/shrink. Neovim 0.13's built-in
+incremental selections also work: `an` expands to parent node, `in` shrinks to
+child, `]n`/`[n` select next/previous node, and `]N`/`[N` grow to
+next/previous sibling.
+
 ### Leader map deviations
 
 - The leader trigger is still `<Space>` and local leader is `,`; Emacs uses
@@ -226,8 +233,8 @@ This is an Emacs compilation-mode-style command runner (`lua/compilation.lua`):
   (`C` and `p t` are Neovim extras; Emacs tests are mode-specific).
 - `<Space>p r` (`:Recompile`, or `:Recompile!` to edit) repeats the last command.
 - `<Space>p k` kills the running job; `<Space>p o` toggles `*compilation*`.
-- In `*compilation*`: `q` closes, `r` recompiles, `k` kills, `<CR>` jumps to the
-  error under the cursor.
+- In `*compilation*`: `q` closes, `r` or `g` reruns the last command, `k` kills,
+  `<CR>` jumps to the error under the cursor.
 
 Commands run asynchronously in the project directory. Output streams to
 `*compilation*`, and on exit it is parsed with `errorformat` into the quickfix

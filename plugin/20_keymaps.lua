@@ -29,6 +29,26 @@ nmap(']p', '<Cmd>exe "iput "  . v:register<CR>', 'Paste Below')
 -- <Esc> itself stays available to programs running in the terminal.
 vim.keymap.set('t', '<C-Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
+-- Expand-region style selection: in Visual mode, v expands to the next outer
+-- tree-sitter node (falling back to LSP selection ranges when there is no
+-- parser). Repeat v to keep growing; Esc exits Visual mode.
+vim.keymap.set('x', 'v', function()
+  if vim.treesitter.get_parser(nil, nil, { error = false }) then
+    vim.treesitter.select('parent', vim.v.count1)
+  else
+    vim.lsp.buf.selection_range(vim.v.count1)
+  end
+end, { desc = 'Expand selection to parent node' })
+
+-- Inverse: in Visual mode, Shift-V shrinks to the inner/child node.
+vim.keymap.set('x', 'V', function()
+  if vim.treesitter.get_parser(nil, nil, { error = false }) then
+    vim.treesitter.select('child', vim.v.count1)
+  else
+    vim.lsp.buf.selection_range(-vim.v.count1)
+  end
+end, { desc = 'Shrink selection to child node' })
+
 nmap('gw', function() MiniJump2d.start(MiniJump2d.builtin_opts.word_start) end, 'Jump to word')
 
 -- Many general mappings are created by 'mini.basics'. See 'plugin/30_mini.lua'

@@ -55,6 +55,7 @@ local function get_buffer()
   end
   map('q', function() M.close() end, 'Close compilation window')
   map('r', function() M.recompile() end, 'Recompile')
+  map('g', function() M.recompile() end, 'Rerun last command')
   map('k', function() M.kill() end, 'Kill compilation')
   map('<CR>', function() M.jump_at_cursor() end, 'Jump to error under cursor')
 
