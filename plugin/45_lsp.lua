@@ -75,11 +75,12 @@ Config.lsp_format_client = {
 Config.lsp_format = function(bufnr)
   bufnr = bufnr or vim.api.nvim_get_current_buf()
   local client_name = Config.lsp_format_client[vim.bo[bufnr].filetype]
-  if not client_name then return end
   vim.lsp.buf.format({
     bufnr = bufnr,
     filter = function(client)
-      return client.name == client_name and client:supports_method('textDocument/formatting')
+      local supports = client:supports_method('textDocument/formatting')
+        or client:supports_method('textDocument/rangeFormatting')
+      return supports and (client_name == nil or client.name == client_name)
     end,
   })
 end
@@ -88,7 +89,12 @@ Config.lsp_references = function()
   require('mini.extra').pickers.lsp({ scope = 'references' })
 end
 
-vim.keymap.set('n', 'gr', Config.lsp_references, { desc = 'References' })
+local function lsp_workspace_symbols()
+  local ok, err = pcall(function()
+    require('mini.extra').pickers.lsp({ scope = 'workspace_symbol_live' })
+  end)
+  if not ok then vim.notify(tostring(err), vim.log.levels.ERROR) end
+end
 
 Config.enable_gopls_inlay_hints = function(client, bufnr)
   if client.name ~= 'gopls' or not client:supports_method('textDocument/inlayHint') then
@@ -117,16 +123,16 @@ now_if_args(function()
     map('n', 'gD', vim.lsp.buf.declaration, 'Declaration')
     map('n', 'gT', vim.lsp.buf.type_definition, 'Type definition')
     map('n', 'gi', vim.lsp.buf.implementation, 'Implementation')
+    map('n', 'gr', Config.lsp_references, 'References')
     map('n', 'K', vim.lsp.buf.hover, 'Hover')
     map('n', 'gK', vim.lsp.buf.signature_help, 'Signature help')
-    map('n', '<Leader>a', vim.lsp.buf.code_action, 'Code action')
-    map('n', '<Leader>h', Config.lsp_references, 'References')
-    map('n', '<Leader>k', vim.lsp.buf.hover, 'Hover')
-    map('n', '<Leader>r', vim.lsp.buf.rename, 'Rename')
-    map('n', '<Leader>S', function()
-      vim.ui.input({ prompt = 'Workspace symbols: ' }, function(query)
-        if query and query ~= '' then vim.lsp.buf.workspace_symbol(query) end
-      end)
-    end, 'Workspace symbols')
+    map('n', '<LocalLeader>x', vim.lsp.buf.code_action, 'Code action')
+    map('n', '<LocalLeader>n', vim.lsp.buf.rename, 'Rename')
+    map('n', '<LocalLeader>h', vim.lsp.buf.hover, 'Hover')
+    map('n', '<LocalLeader>f', Config.lsp_format, 'Format buffer')
+    map('n', '<LocalLeader>F', Config.lsp_format, 'Format buffer')
+    map('x', '<LocalLeader>F', Config.lsp_format, 'Format selection')
+    map('n', '<LocalLeader>R', Config.lsp_references, 'References')
+    map('n', '<LocalLeader>S', lsp_workspace_symbols, 'Workspace symbols')
   end, 'LSP mappings')
 end)

@@ -55,37 +55,82 @@ sourced before the numbered `plugin/*.lua` files, so settings set there
 
 `<Space>` is the leader and `,` the local leader.
 
+The leader prefix structure follows the Emacs `my/leader-map`:
+
 | Key | Action |
 | --- | --- |
-| `<Space>f` / `<Space>F` | Files at root / current directory |
-| `<Space>e` / `<Space>.` / `-` | Oil root / file directory / parent directory |
-| `<Space>b` / `<Space>gc` / `<Space>J` | Buffers / changed files / jumplist |
-| `<Space>s` | Toggle Aerial outline |
-| `<Space>d` / `<Space>D` | Document / workspace diagnostics |
-| `<Space>c` | Toggle line comment |
-| `<Space>a` / `<Space>r` / `<Space>h` / `<Space>k` | Code action / rename / references / hover |
-| `<Space>S` | Workspace symbols |
-| `<Space>x` | Clipboard prefix (`p`/`P` paste after/before, `y`/`Y` yank, `R` replace) |
-| `<Space>p` | Project prefix (`p` switch, `b` back, `a` add current, `m` manual add, `s` scan, `r` prune) |
-| `<Space>/` / `<Space>?` / `<Space>*` | Ripgrep in project / commands / grep word |
-| `<Space>\|` | Vertical split |
-| `<Space>w` | Window prefix |
-| `<Space>gg` | Neogit |
-| `<Space>q` | Toggle quickfix (quicker) |
-| `<Space>la` / `<Space>lt` / `<Space>lv` | Alternative file / its test / in vsplit |
-| `<Space>ll` | Web bookmarks |
-| `<Space>gr` / `<Space>gp` / `<Space>gP` / `<Space>gi` | Git: open repo / branch PR / project PRs / PR status |
+| `<Space>f` / `<Space>F` | Project files / find file by path |
+| `<Space>.` / `<Space>e` / `<Space>-` | Oil file dir / project root / parent (extra) |
+| `<Space>b` / `<Space>B` | Project buffers / all buffers |
+| `<Space>/` / `<Space>?` | Ripgrep project / command picker (extra) |
+| `<Space>c` / `<Space>C` | Compile / test prompt (`C` is an extra; tests are language-specific in Emacs) |
+| `<Space>n` | Notes prefix (`nj` capture, `nJ` inbox, `ne` dir, `nf` find, `n/` grep, `n.` store link) |
+| `<Space>X` | Capture note |
+| `<Space>o` | Open prefix (`o.` file at point, `ot` terminal, `ol` bookmarks, `oo` recent files, `of` current-dir files extra) |
+| `<Space>p` | Project prefix (`p` switch, `b` back, `a` add, `m` manual, `s` scan, `x` prune, `d` Oil root, `c` compile, `t` test, `r` recompile, `k` kill, `o` output, `R` revert) |
+| `<Space>x` | Editing prefix (`c` comment, `p`/`P`/`y`/`Y`/`R` clipboard extras, `<`/`>` shift, `=` indent) |
+| `<Space>s` | Search prefix (`/` ripgrep, `g` git grep, `i` outline, `I` workspace symbols, `*` grep word) |
+| `<Space>g` | Git prefix (`gg`/`gs` Neogit, `c` changed files extra, `r`/`p`/`P`/`i` repo/PR links) |
+| `<Space>t` | Tasks/org prefix (`tt` overview, `ta` agenda, `tT` dispatcher, `tc`/`tx` capture, `tg` goto heading, `tl` store link, `te` tasks file, `tk g/o/q` clocks) |
+| `<Space>d` | Diagnostics prefix (`dn`/`dp` next/prev, `dl` project list, `df` document list) |
+| `<Space>w` | Window prefix (`ww` next, `wv`/`ws` split, `wh/j/k/l` focus, `wq`/`wo` close/only, `wH/J/K/L` move; extra) |
 | `<Space>,` | PMD prefix (`<Space>,,` projects, `t` teams, `p` people, `s` service groups, `a` AMQP, `c` cache clear) |
-| `<Space>mc` / `<Space>mt` / `<Space>mr` | Compile / test / recompile (arbitrary command prompt) |
-| `<Space>mk` / `<Space>mo` | Kill compilation / toggle compilation buffer |
-| `<Space>o` | Org prefix (agenda, capture, ...) |
-| `<Space>tt` / `<Space>tx` / `<Space>te` | Agenda / capture task / open tasks file |
-| `<Space>jj` / `<Space>jJ` / `<Space>je` / `<Space>jf` / `<Space>j/` | Jot note / scratch / notes dir / find note / ripgrep notes |
+| `<Space>l` / `<C-c>l` / `,` | LocalLeader aliases and prefix for filetype-local mappings |
+| `<Space>z` / `<Space>=` | Repeat last change / indent function (treesitter `=aF`) |
+| `<Space>\|` | Vertical split |
+| `<Space>q` | Toggle quickfix (quicker, extra) |
+| `<Space>gg` / `<Space>gs` | Neogit |
 | `<,>d` | Debug prefix |
+| `<,>x` / `<,>n` / `<,>f` / `<,>F` / `<,>h` / `<,>R` / `<,>S` | LSP (LSP buffers only): code action / rename / format / format selection / hover / references / workspace symbols |
+| `<,>e` / `<,>r` | Filetype-local send / REPL prefixes (Ruby, Scala, Common Lisp) |
+| `<,>a` / `<,>t` | Ruby/Scala alternate file; Scala current test target |
+
+See **Leader map deviations** below for the places where Neovim cannot or does
+not match the Emacs prefixes exactly.
 
 Surrounding uses mini.surround's standard `s` grammar (`saiw)`, `sdf`, `srb[`,
 `shf`). Textobjects use mini.ai: `diF`, `caC`, `vib`. mini.clue lists the
 available keys after `<Space>`, `s`, `a`, `i`, and other triggers.
+
+### Leader map deviations
+
+- The leader trigger is still `<Space>` and local leader is `,`; Emacs uses
+  `C-j` with `SPC l`/`C-c l` aliases. `<Space>l` and `<C-c>l` are mapped to the
+  local leader so both finger habits work.
+- `org.nvim` normally occupies `<Space>o`; instead, its org-buffer commands are
+  buffer-local under `<LocalLeader>` (``,``), and its global actions are folded
+  into `<Space>t` (tasks). Its global `C-c a`/`C-c c`/`C-c l` shortcuts are
+  disabled so `C-c l` remains the local-leader alias.
+- The Emacs `m` (mise) prefix is intentionally omitted, per request.
+- Emacs notes include Denote (`n n`) and project-note capture/open/select
+  (`p j`, `p J`, `p C-j`); Denote and project notes are not ported, so those
+  keys are unbound. `<Space>np` remains an alias to the project prefix.
+- Emacs editing-prefix features without a direct Neovim equivalent are not
+  bound: subword motion (`x f`/`x b`), `embrace` (`x e`), change-inner/outer
+  (`x i`/`x o`), iedit (`x m m`/`x m d`), substitute-in-defun/buffer
+  (`x s`/`x S`). Neovim uses `mini.surround`, `mini.ai`, and native multicursor
+  (`Q`, `zq{motion}`, etc.) instead. Clipboard mappings are extras under
+  `<Space>x`.
+- Window-prefix `wt` (layout transpose) and `wu`/`wU` (winner undo/redo) have no
+  Neovim equivalent; the extra split/focus/move mappings above are kept.
+- `<Space>D` (Docker) is unbound because no Docker integration is installed.
+- `<Space>F` is a path prompt (Neovim `find-file` equivalent), and Oil replaces
+  Dired for `.`/`e`/`-` and `p d`.
+- Compile matches Emacs `<Space>c`; `<Space>C`, `<Space>p t`, `<Space>p r`,
+  `<Space>p k`, and `<Space>p o` are Neovim extras. Emacs RSpec/Minitest and
+  Scala test helpers live outside the leader; in Neovim Scala's `<,>t` is
+  ported, and `<Space>C`/`<Space>p t` prompt with the per-filetype test command.
+- `<Space>q`, `<Space>?`, `<Space>-`, `<Space>gc`, `<Space>o f`, and the
+  terminal toggle (`<Space>o t`, simple split terminal rather than vterm) are
+  small Neovim extras.
+- LSP keeps standard buffer-local Vim keys (`gd`, `gD`, `gT`, `gi`, `gr`, `K`,
+  `gK`) alongside the Emacs-style localleader actions (`x`, `n`, `f`, `F`, `h`)
+  and adds `<,>R` references and `<,>S` workspace symbols.
+- `<Space>s i` toggles Aerial (closest to `consult-imenu`); `<Space>s I` uses
+  the LSP workspace-symbol picker (closest to `consult-imenu-multi`).
+- `<Space>s *` / `<Space>s g` use MiniPick ripgrep/git-grep; `<Space>o o` uses
+  MiniPick `oldfiles` for recent files; `<Space>o .` uses `gf`-style file under
+  cursor plus `vim.ui.open` for URLs.
 
 ## Multiple cursors (native, Neovim 0.13)
 
@@ -103,24 +148,37 @@ See `:h multicursor`.
 
 ## Org mode
 
-Notes and tasks use org.nvim (xheisenbugx/org.nvim). Org commands live under
-`<Space>o` (agenda `<Space>oa`, capture `<Space>oc`, ...); quick task/note
-shortcuts mirror the Emacs leader: `<Space>tt` agenda, `<Space>tx` capture task,
-`<Space>te` open tasks, `<Space>jj` jot note, `<Space>je` notes dir,
-`<Space>jf` find note, `<Space>j/` ripgrep notes. Press `g?` in an org buffer to
-list all keys. Set `org_directory`, `agenda_files`, `default_notes_file`, TODO
-keywords, and capture templates in `custom.lua`.
+Notes and tasks use org.nvim (xheisenbugx/org.nvim). In org buffers its
+headings/subtrees, links, tables, babel, clock/effort, refile/export, etc. are
+buffer-local under `<LocalLeader>` (``,``) rather than a global leader prefix.
+For example `,g` goes to a heading in the buffer (`org-goto`), `,G` opens the
+headline imenu location list, `,i*` inserts headings/elements, `,h*` operates
+on headings/subtrees, `,l*` handles links, `,T*` tables, `,b*` babel, and
+`,x*` clock/effort/preview. Press `,` (mini.clue) or `g?` in an org buffer to
+see the available keys.
+
+Global org actions live under `<Space>t`: `<Space>tt` task overview,
+`<Space>ta` agenda week/day, `<Space>tT` agenda dispatcher, `<Space>tx`
+capture task, `<Space>tc` capture with template prompt, `<Space>tg` go to
+heading in agenda files, `<Space>tl` store link, `<Space>te` open tasks,
+`<Space>tk g/o/q` go to clocked task / clock out / cancel clock. Notes
+shortcuts mirror the Emacs leader: `<Space>nj` / `<Space>X` capture note,
+`<Space>nJ` open notes inbox, `<Space>ne` notes dir, `<Space>nf` find note,
+`<Space>n/` ripgrep notes, `<Space>n.` store link. Set `org_directory`,
+`agenda_files`, `default_notes_file`, TODO keywords, and capture templates in
+`custom.lua`.
 
 ## Compile and test
 
 This is an Emacs compilation-mode-style command runner (`lua/compilation.lua`):
 
-- `<Space>mc` (`:Compile`) prompts for a shell command; press `<CR>` to use the
-  prefilled default or edit it to run any command. `:Compile <cmd>` runs a
-  command directly without prompting.
-- `<Space>mt` (`:Test`) does the same with test-command defaults.
-- `<Space>mr` (`:Recompile`, or `:Recompile!` to edit) repeats the last command.
-- `<Space>mk` kills the running job; `<Space>mo` toggles `*compilation*`.
+- `<Space>c` / `<Space>p c` (`:Compile`) prompts for a shell command; press
+  `<CR>` to use the prefilled default or edit it to run any command.
+  `:Compile <cmd>` runs a command directly without prompting.
+- `<Space>C` / `<Space>p t` (`:Test`) does the same with test-command defaults
+  (`C` and `p t` are Neovim extras; Emacs tests are mode-specific).
+- `<Space>p r` (`:Recompile`, or `:Recompile!` to edit) repeats the last command.
+- `<Space>p k` kills the running job; `<Space>p o` toggles `*compilation*`.
 - In `*compilation*`: `q` closes, `r` recompiles, `k` kills, `<CR>` jumps to the
   error under the cursor.
 
@@ -143,11 +201,15 @@ uses `vim.ui.select`, so it is presented by MiniPick.
 - `<Space>pa` / `:CdProjectAdd` — add the current project.
 - `<Space>pm` / `:CdProjectManualAdd` — add a project by path.
 - `<Space>ps` / `:CdProjectScan` — scan the current directory for git repos.
-- `<Space>pr` / `:CdProjectPrune` — remove projects whose directories are gone.
+- `<Space>px` / `:CdProjectPrune` — remove projects whose directories are gone.
+- `<Space>pd` — project root in Oil (matches Emacs `project-dired`).
+- `<Space>pR` — reload changed project buffers (`:checktime`).
+- `<Space>p c` / `<Space>p t` / `<Space>p r` / `<Space>p k` / `<Space>p o` —
+  compile / test / recompile / kill / toggle compilation (see above).
 
-Clipboard actions live under `<Space>x` (`+Clipboard`): `<Space>xp`/`<Space>xP`
-paste after/before, `<Space>xy`/`<Space>xY` yank, and `<Space>xR` replaces the
-selection with the clipboard.
+Clipboard actions are extras under `<Space>x` (`+Clipboard`): `<Space>xp`/
+`<Space>xP` paste after/before, `<Space>xy`/`<Space>xY` yank, and `<Space>xR`
+replaces the selection with the clipboard.
 
 ## Web links
 
@@ -155,10 +217,10 @@ Port of `links.el` (`lua/links.lua`):
 
 Git-related actions live under the `<Space>g` (`+Git`) prefix:
 
-- `<Space>ll` / `:LinksBookmarks` — select and open a configured web bookmark
+- `<Space>ol` / `:LinksBookmarks` — select and open a configured web bookmark
   (`Config.quick_links`), with a URL preview.
 - `<Space>gc` — changed files (`git_files scope="modified"`).
-- `<Space>gg` — Neogit.
+- `<Space>gg` / `<Space>gs` — Neogit status.
 - `<Space>gr` / `:LinksProjectRepository` — open the project's `origin` remote
   in the browser.
 - `<Space>gP` / `:LinksProjectPullRequests` — select an open GitHub PR (with a
@@ -216,11 +278,55 @@ supported.
 | Markdown | `simple-completion-language-server` | Optional word completion. |
 | Org | org.nvim (in-process) | No external server; `:checkhealth org`. |
 
+When an LSP client attaches, its commands are buffer-local and live on the
+local leader: `<,>x` code action, `<,>n` rename, `<,>f` format buffer,
+`<,>F` (visual) format selection, `<,>h` hover, `<,>R` references,
+`<,>S` workspace symbols. Standard `gd`, `gD`, `gT`, `gi`, `gr`, `K`, `gK` are
+also only installed in LSP buffers; there are no global leader LSP bindings.
+(If an LSP is later attached to Lisp alongside swank, `<,>x`/`<,>f` will shadow
+swank's `<,>x*`/`<,>f*` prefixes; Common Lisp currently uses swank only.)
+
 ## Debugging
 
 Install debug adapters separately: LLVM `lldb-dap` (Odin), Delve `dlv` (Go),
 and Metals' DAP (Scala). `<,>d` prefixes the debug mappings (`v` view, `b`/`B`
 breakpoints, `c` continue, `n`/`i`/`o` step, `r` REPL, `w` watch).
+
+## REPLs
+
+`iron.nvim` provides terminal REPLs for Ruby and Scala. Its mappings are
+buffer-local and live under the local leader (`,`):
+
+| Key | Action |
+| --- | --- |
+| `<,>rw` / `<,>rf` / `<,>rh` | Toggle / focus / hide REPL |
+| `<,>rR` / `<,>ri` / `<,>rc` / `<,>rq` | Restart / interrupt / clear / close |
+| `<,>ee` / `<,>eb` / `<,>es` | Send definition / enclosing block / last statement |
+| `<,>el` / `<,>ef` / `<,>ep` / `<,>em` / `<,>eu` | Send line / buffer / paragraph / motion / until cursor |
+| `<,>er` (visual) | Send selection |
+| `<,>a` | Alternate source/test file (Ruby, Scala) |
+| `<,>t` | Run current Scala test target (`sbt "testOnly ..."`) |
+
+Markdown buffers also get `<,>mR` (buffer render toggle) and `<,>mr` (global
+render toggle) locally.
+
+The Ruby console is auto-detected per project (Rails `bin/rails console`,
+Hanami, `bin/console`, gemspec/bundler/pry, or plain `irb`), and the REPL opens
+in a 33% right split. Ruby sending uses bracketed paste so multi-line forms
+execute as one unit. Scala uses `sbt console` in sbt projects and otherwise
+falls back to `scala`, `scala-cli repl`, or `sbt console`.
+
+`swank.nvim` provides Common Lisp REPL, evaluation, SLDB debugging, inspector,
+macroexpansion, cross-reference, tracing, and profiling support on SBCL
+(Quicklisp is used when installed). Its buffer-local mappings also live under
+`<LocalLeader>`: `<,>rr` start/connect, `<,>lc` connect, `<,>ld` disconnect,
+`<,>ee` eval top-level form (or region in visual mode), `<,>el` eval last
+expression, `<,>rw` toggle REPL, `<,>i*` inspect, `<,>x*` xref, `<,>f*`
+load/compile, `<,>t*` trace, `<,>p*` profile, `<,>Tl` threads. `gd`, `K`, `gr`,
+`gR`, and `<C-k>` are Swank fallbacks when no LSP client is attached, and
+Blink.cmp receives completions from Swank in Lisp buffers. iron.nvim also ships
+a built-in SBCL definition, but Common Lisp uses swank.nvim for the full SLIME
+feature set.
 
 ## Troubleshooting
 

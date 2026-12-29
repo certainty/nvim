@@ -28,7 +28,18 @@ now_if_args(function()
       ghost_text = { enabled = true, show_with_menu = false },
       menu = { auto_show = false },
     },
-    sources = { default = { 'lsp', 'path', 'snippets', 'buffer' } },
+    sources = {
+      default = { 'lsp', 'path', 'snippets', 'buffer' },
+      providers = {
+        swank = {
+          name = 'Swank',
+          module = 'swank.blink_source',
+        },
+      },
+      per_filetype = {
+        lisp = { 'swank', 'lsp', 'snippets', 'buffer' },
+      },
+    },
   })
 
   vim.lsp.config('*', { capabilities = blink.get_lsp_capabilities() })
@@ -125,8 +136,6 @@ later(function()
       concealcursor = { default = vim.o.concealcursor, rendered = '' },
     },
   })
-
-  vim.keymap.set('n', '<LocalLeader>mr', '<Cmd>RenderMarkdown toggle<CR>', { desc = 'Toggle Markdown rendering' })
 end)
 
 -- Org mode ==================================================================
@@ -138,6 +147,7 @@ later(function()
   if not ok then return end
 
   local notes = Config.org_default_notes_file or '~/org/inbox.org'
+  local localleader = vim.g.maplocalleader or ','
   org.setup({
     org_directory = Config.org_directory or '~/org',
     agenda_files = Config.org_agenda_files or { '~/org/**/*.org' },
@@ -157,6 +167,28 @@ later(function()
         t = { description = 'Task', template = '* TODO %?\n  %U\n  %a', target = notes },
       },
     },
+    mappings = Config.org_mappings or {
+      -- Org-buffer commands (headings, links, tables, babel, ...) become
+      -- buffer-local <LocalLeader> mappings instead of a global leader prefix.
+      prefix = localleader,
+      -- Global org actions live under <Leader>t (see plugin/20_keymaps.lua).
+      global = {
+        agenda = false,
+        capture = false,
+        store_link = false,
+        goto_heading = false,
+        clock_goto = false,
+        clock_out = false,
+        clock_cancel = false,
+      },
+      -- Keep the Emacs org-mode keys (C-c C-*, ...), but not org's global
+      -- C-c a/c/l bindings (C-c l is our local-leader alias).
+      emacs_global = false,
+      org = {
+        buffer_goto = localleader .. 'g',
+        imenu = localleader .. 'G',
+      },
+    },
   })
 
   -- Open the agenda in a narrow right-side split (20% of the screen width).
@@ -173,6 +205,7 @@ later(function()
 
   require('neogit').setup()
   vim.keymap.set('n', '<Leader>gg', '<Cmd>Neogit<CR>', { desc = 'Open Neogit' })
+  vim.keymap.set('n', '<Leader>gs', '<Cmd>Neogit<CR>', { desc = 'Open Neogit status' })
 end)
 
 -- Debugging ==================================================================
@@ -258,7 +291,7 @@ end)
 
 -- Alternative files (source <-> test, etc.) ==================================
 
-later(function()
+now_if_args(function()
   add({ 'https://github.com/rgroli/other.nvim' })
 
   local ok, other = pcall(require, 'other-nvim')
@@ -267,19 +300,71 @@ later(function()
   other.setup({
     mappings = { 'rails', 'golang', 'elixir' },
   })
-  vim.keymap.set('n', '<Leader>la', '<Cmd>Other<CR>', { desc = 'Open alternative file' })
-  vim.keymap.set('n', '<Leader>lt', '<Cmd>Other test<CR>', { desc = 'Open test for file' })
-  vim.keymap.set('n', '<Leader>lv', '<Cmd>OtherVSplit<CR>', { desc = 'Alternative file in vsplit' })
+end)
+
+-- REPLs =====================================================================
+
+-- iron.nvim provides interactive REPLs over terminal buffers. Its keymaps are
+-- intentionally not installed globally: language ftplugins define buffer-local
+-- <LocalLeader> mappings (see `after/ftplugin/ruby.lua` and `scala.lua`).
+--
+-- swank.nvim is a pure-Lua Swank client for Common Lisp. It attaches to Lisp
+-- buffers with its own buffer-local keymaps; `leader` is set to <LocalLeader>
+-- so they live under `,` like the other filetype-specific mappings.
+now_if_args(function()
+  add({
+    'https://github.com/Vigemus/iron.nvim',
+    'https://github.com/corigne/swank.nvim',
+  })
+
+  local ok_iron, iron = pcall(require, 'iron.core')
+  if ok_iron then
+    local view = require('iron.view')
+    local common = require('iron.fts.common')
+    local ruby_repl = require('ruby_repl')
+    local scala_repl = require('scala_repl')
+
+    iron.setup({
+      config = {
+        scratch_repl = true,
+        -- Emacs shows inf-ruby in a 33% right side window.
+        repl_open_cmd = view.split.vertical.botright('33%'),
+        repl_definition = {
+          ruby = {
+            command = ruby_repl.console_command,
+            format = common.bracketed_paste,
+          },
+          scala = {
+            command = scala_repl.console_command,
+            open = ':paste',
+            close = '\04',
+          },
+        },
+      },
+      highlight = { italic = true },
+      ignore_blank_lines = true,
+    })
+  end
+
+  local ok_swank, swank = pcall(require, 'swank')
+  if ok_swank then
+    swank.setup({
+      leader = '<LocalLeader>',
+      autostart = { enabled = true, implementation = 'sbcl' },
+      -- Match the Emacs sly-mrepl right side window.
+      ui = { repl = { position = 'right', size = 0.33 } },
+    })
+  end
 end)
 
 -- Compile and test (Emacs compilation mode) =================================
 
 -- Commands run asynchronously with output in the `*compilation*` buffer.
 -- Output is parsed with 'errorformat' into the quickfix list (surfaced by
--- quicker.nvim). `<Leader>mc` / `<Leader>mt` prompt for a command, prefilled
--- with the last command for this directory or the per-filetype default below;
--- edit it to run any shell command. Per-filetype defaults can be extended in
--- `custom.lua`.
+-- quicker.nvim). `<Leader>c` / `<Leader>C` (and `<Leader>pc` / `<Leader>pt`)
+-- prompt for a command, prefilled with the last command for this directory or
+-- the per-filetype default below; edit it to run any shell command.
+-- Per-filetype defaults can be extended in `custom.lua`.
 Config.compile_cmds = vim.tbl_deep_extend('keep', Config.compile_cmds or {}, {
   go = { cmd = 'go build ./...', efm = '%f:%l:%c: %m' },
 })
@@ -301,11 +386,13 @@ Config.compile = function() compilation.compile() end
 Config.test = function() compilation.test() end
 Config.recompile = function() compilation.recompile() end
 
-vim.keymap.set('n', '<Leader>mc', Config.compile, { desc = 'Compile (prompt, arbitrary command)' })
-vim.keymap.set('n', '<Leader>mt', Config.test, { desc = 'Run tests (prompt, arbitrary command)' })
-vim.keymap.set('n', '<Leader>mr', Config.recompile, { desc = 'Recompile last command' })
-vim.keymap.set('n', '<Leader>mk', function() compilation.kill() end, { desc = 'Kill compilation' })
-vim.keymap.set('n', '<Leader>mo', function() compilation.toggle() end, { desc = 'Toggle compilation buffer' })
+vim.keymap.set('n', '<Leader>c', Config.compile, { desc = 'Compile (prompt, arbitrary command)' })
+vim.keymap.set('n', '<Leader>C', Config.test, { desc = 'Run tests (prompt, arbitrary command)' })
+vim.keymap.set('n', '<Leader>pc', Config.compile, { desc = 'Project compile' })
+vim.keymap.set('n', '<Leader>pt', Config.test, { desc = 'Project test' })
+vim.keymap.set('n', '<Leader>pr', Config.recompile, { desc = 'Recompile last command' })
+vim.keymap.set('n', '<Leader>pk', function() compilation.kill() end, { desc = 'Kill compilation' })
+vim.keymap.set('n', '<Leader>po', function() compilation.toggle() end, { desc = 'Toggle compilation buffer' })
 
 -- Run qfl on steroids =======================================================
 
@@ -395,6 +482,7 @@ now_if_args(function()
     'markdown_inline',
     'ada',
     'bash',
+    'commonlisp',
     'css',
     'elixir',
     'go',

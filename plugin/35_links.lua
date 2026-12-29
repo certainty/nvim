@@ -9,7 +9,7 @@ local function map(lhs, rhs, desc)
   vim.keymap.set('n', lhs, rhs, { desc = desc })
 end
 
-map('<Leader>ll', links.bookmarks, 'Web bookmarks')
+map('<Leader>ol', links.bookmarks, 'Web bookmarks')
 map('<Leader>gr', links.project_repository, 'Open project repository')
 map('<Leader>gp', links.current_branch_pull_request, 'Open or create current branch PR')
 map('<Leader>gP', links.project_pull_requests, 'Select project pull request')

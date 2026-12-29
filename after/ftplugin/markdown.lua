@@ -23,6 +23,10 @@ vim.keymap.set('n', '<LocalLeader>mR', '<Cmd>RenderMarkdown buf_toggle<CR>', {
   buffer = 0,
   desc = 'Toggle Markdown rendering for buffer',
 })
+vim.keymap.set('n', '<LocalLeader>mr', '<Cmd>RenderMarkdown toggle<CR>', {
+  buffer = 0,
+  desc = 'Toggle Markdown rendering',
+})
 
 -- Fold with tree-sitter
 vim.cmd('setlocal foldmethod=expr foldexpr=v:lua.vim.treesitter.foldexpr()')

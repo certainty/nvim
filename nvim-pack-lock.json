@@ -25,6 +25,10 @@
       "rev": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",
       "src": "https://github.com/rafamadriz/friendly-snippets"
     },
+    "iron.nvim": {
+      "rev": "a513340f0934c870a33ab6097035c70d0f86484b",
+      "src": "https://github.com/Vigemus/iron.nvim"
+    },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://github.com/nvim-lualine/lualine.nvim"
@@ -89,6 +93,10 @@
     "render-markdown.nvim": {
       "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
+    },
+    "swank.nvim": {
+      "rev": "d474c730bc0623dd4c034511ebec6d50abec09ff",
+      "src": "https://github.com/corigne/swank.nvim"
     }
   }
 }
