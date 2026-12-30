@@ -66,6 +66,37 @@
 -- It is a global variable which can be use both as `_G.Config` and `Config`
 _G.Config = {}
 
+-- Environment ================================================================
+--
+-- GUI launchers (Neovide from the desktop menu, etc.) do not source the shell
+-- startup files, so PATH can be just `/usr/local/bin:/usr/bin`. Language
+-- servers and other tools installed in user directories then appear missing
+-- (`:LspInfo` empty, `invalid config ... not executable` errors in LSP log).
+-- Add the usual user tool directories when they are not already in PATH.
+-- This runs before `plugin/` files, so `vim.lsp.enable()` resolves executables
+-- with the full PATH.
+do
+  local extra_dirs = {
+    '~/.local/share/mise/shims',
+    '~/.local/bin',
+    '~/.cargo/bin',
+    '~/vendor/odin/bin',
+    '~/.opam/default/bin',
+  }
+  local path = vim.env.PATH or ''
+  local present = {}
+  for dir in path:gmatch('[^:]+') do present[dir] = true end
+  local prepend = {}
+  for _, dir in ipairs(extra_dirs) do
+    dir = vim.fs.normalize(vim.fn.expand(dir))
+    if not present[dir] and vim.fn.isdirectory(dir) == 1 then
+      table.insert(prepend, dir)
+      present[dir] = true
+    end
+  end
+  if #prepend > 0 then vim.env.PATH = table.concat(prepend, ':') .. ':' .. path end
+end
+
 -- Define custom autocommand group and helper to create an autocommand.
 -- Autocommands are Neovim's way to define actions that are executed on events
 -- (like creating a buffer, setting an option, etc.).
