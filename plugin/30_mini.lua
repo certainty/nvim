@@ -31,7 +31,7 @@ local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
 -- - `go` / `gO` - insert empty line before/after in Normal mode
 -- - `gy` / `gp` - copy / paste from system clipboard
 -- - `\` + key - toggle common options. Like `\h` toggles highlighting search.
--- - `<C-hjkl>` (four combos) - navigate between windows.
+-- - `<C-w>hjkl` - navigate between windows (built-in; also `<Leader>whjkl`).
 -- - `<M-hjkl>` in Insert/Command mode - navigate in that mode.
 --
 -- See also:
@@ -43,8 +43,9 @@ now(function()
     -- Manage options in 'plugin/10_options.lua' for didactic purposes
     options = { basic = false },
     mappings = {
-      -- Create `<C-hjkl>` mappings for window navigation
-      windows = true,
+      -- Do not override `<C-l>` (multicursor clear) or create `<C-hjkl>`
+      -- window navigation; use built-in `<C-w>hjkl` / `<Leader>whjkl` instead
+      windows = false,
       -- Create `<M-hjkl>` mappings for navigation in Insert and Command modes
       move_with_alt = true,
     },

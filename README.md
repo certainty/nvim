@@ -73,7 +73,7 @@ The leader prefix structure follows the Emacs `my/leader-map`:
 | `<Space>g` | Git prefix (`gg`/`gs` Neogit, `c` changed files extra, `r`/`p`/`P`/`i` repo/PR links) |
 | `<Space>t` | Tasks/org prefix (`tt` overview, `ta` agenda, `tT` dispatcher, `tc`/`tx` capture, `tg` goto heading, `tl` store link, `te` tasks file, `tk g/o/q` clocks) |
 | `<Space>d` | Diagnostics prefix (`dn`/`dp` next/prev, `dl` project list, `df` document list) |
-| `<Space>w` | Window prefix (`ww` next, `wv`/`ws` split, `wh/j/k/l` focus, `wq`/`wo` close/only, `wH/J/K/L` move; extra) |
+| `<Space>w` | Window prefix (`ww` next, `wv`/`ws` split, `wh/j/k/l` focus, `wq`/`wo` close/only, `wH/J/K/L` move; extra). Window navigation also works with built-in `<C-w>hjkl`; `<C-hjkl>` is not bound (so `<C-l>` stays multicursor clear) |
 | `<Space>,` | PMD prefix (`<Space>,,` projects, `t` teams, `p` people, `s` service groups, `a` AMQP, `c` cache clear) |
 | `<Space>l` / `<C-c>l` / `,` | LocalLeader aliases and prefix for filetype-local mappings |
 | `<Space>z` / `<Space>=` | Repeat last change / indent function (treesitter `=aF`) |
