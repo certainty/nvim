@@ -76,6 +76,7 @@ Config.leader_group_clues = {
   { mode = 'n', keys = '<LocalLeader>d', desc = '+Debug' },
   { mode = { 'n', 'x' }, keys = '<LocalLeader>e', desc = '+Eval/Send' },
   { mode = 'n', keys = '<LocalLeader>r', desc = '+REPL' },
+  { mode = 'n', keys = '<LocalLeader>w', desc = '+Writing' },
 }
 
 Config.mini_ai_clues = {

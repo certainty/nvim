@@ -15,8 +15,9 @@
 -- This is also a good place to set buffer-local 'mini.nvim' variables.
 -- See `:h mini.nvim-buffer-local-config` and `:h mini.nvim-disabling-recipes`.
 
--- Enable spelling and wrap for window
+-- Enable spelling and wrap for window, plus writing helpers/mappings
 vim.cmd('setlocal spell wrap')
+require('writing').setup_buffer()
 
 -- Rendered Markdown remains editable; reveal its syntax when needed.
 vim.keymap.set('n', '<LocalLeader>mR', '<Cmd>RenderMarkdown buf_toggle<CR>', {

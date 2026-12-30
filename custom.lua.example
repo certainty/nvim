@@ -71,6 +71,11 @@ Config.org_agenda = {
 --   { 'Project metadata', 'https://project-metadata.nwse.io' },
 -- }
 
+-- Writing ====================================================================
+-- Spell checking language used by the writing helpers (<LocalLeader>ws and
+-- distraction-free mode). Can be a single string or a list.
+-- Config.spelllang = 'en_us'
+
 -- Theme ======================================================================
 -- By default the theme follows the OS color scheme (light -> Modus Operandi,
 -- dark -> Modus Vivendi). Uncomment to force a fixed mode instead:

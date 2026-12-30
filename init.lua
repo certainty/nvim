@@ -163,6 +163,7 @@ Config.org_agenda_files = { '~/org/**/*.org' }
 Config.org_default_notes_file = '~/org/inbox.org'
 Config.org_tasks_file = '~/org/tasks.org'
 Config.notes_directory = '~/org'
+Config.spelllang = 'en_us'
 
 -- Load optional personal overrides. `custom.lua` is gitignored; copy
 -- `custom.lua.example` and edit paths, theme, and language preferences there.

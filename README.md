@@ -164,6 +164,22 @@ next/previous sibling.
 
 See `:h multicursor`.
 
+## Writing
+
+Markdown, Org, and plain text buffers get buffer-local writing helpers under
+`<LocalLeader>` (`<Space>`/`<C-c>` also alias to local leader in Normal mode):
+
+| Key | Action |
+| --- | --- |
+| `<LocalLeader>ww` | Toggle distraction-free writing mode: hides numbers, sign/fold column, list chars and color column; enables wrap and spell check; disables completion (blink.cmp and built-in sources) |
+| `<LocalLeader>ws` | Toggle spell checking in the current window |
+| `<LocalLeader>wg` | Toggle Harper grammar checking for the current buffer |
+
+Markdown buffers still enable spell check and wrap by default; Org and text
+buffers start without spell check. Spell language defaults to `en_us` and can be
+changed with `Config.spelllang`. Grammar checking uses `harper-ls` on demand;
+install it with `mise use -g harper-ls` (the helper reports if it is missing).
+
 ## Org mode
 
 Notes and tasks use org.nvim (xheisenbugx/org.nvim). In org buffers its
@@ -352,6 +368,7 @@ supported.
 | Scala | `metals` | Requires Java and an sbt/Mill/Scala CLI workspace. |
 | Ada | `ada_language_server`, GNAT | Managed per project by mise. |
 | Markdown | `simple-completion-language-server` | Optional word completion. |
+| Markdown/Org/Text (grammar) | `harper-ls` | Optional grammar checking toggled with `<LocalLeader>wg`; install with `mise use -g harper-ls`. |
 | Org | org.nvim (in-process) | No external server; `:checkhealth org`. |
 
 When an LSP client attaches, its commands are buffer-local and live on the
